@@ -1,0 +1,12 @@
+{
+  "name": "983 Pay",
+  "short_name": "983 Pay",
+  "description": "Check your pay against the contract. USW Local 983.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#f2f5f9",
+  "icons": []
+}
