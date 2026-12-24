@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>983 Pay</title>
+<meta name="description" content="Check your pay against the contract. USW Local 983.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="983 Pay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f5f9"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12161f">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f9,#12161f);--card:light-dark(#fdfdfe,#1b212d);--ink:light-dark(#242d3e,#d9dfea);--soft:light-dark(#566076,#a5afc2);--mist:light-dark(#e6ecf5,#283040);--sand:light-dark(#f8efd9,#393223);--line:light-dark(#dde3ed,#2e3747);--edge:light-dark(#8590a5,#6b768c);--bad:light-dark(#9c3b36,#eba79f);--g:light-dark(#2b497b,#a8bfe8);--on:light-dark(#fff,#1d1909);--go:light-dark(#2b497b,#d6b865);--gold:light-dark(#d3a93a,#b8974a);--panel:light-dark(#dae4f2,#203052);--pink:light-dark(#1a2e53,#e0e8f6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:700;line-height:1.2;margin:0}
+h1{font-size:22px}h1 small{display:block;font-size:16px;font-weight:400;color:var(--soft);margin-top:2px}
+h2{font-size:25px;margin-bottom:14px}h3{font-size:19px;margin:26px 0 8px}
+footer{padding:4px 0 90px}footer p{margin:0 0 6px}footer a{color:inherit;display:inline-block;padding:8px 0}
+p{margin:0 0 14px;max-width:62ch}
+.w{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit;min-height:50px;border-radius:14px}
+input,select{width:100%;background:var(--card);border:1px solid var(--edge);padding:9px 12px}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--g);margin:0}
+button{background:var(--mist);border:0;padding:10px 18px;cursor:pointer}
+button.go{background:var(--go);color:var(--on);font-weight:700}
+button.bare{background:none;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+header img{width:84px;height:84px;flex:none}header div.w{display:flex;gap:10px 14px;align-items:center;padding-block:16px 10px}
+header select{width:auto;max-width:180px;margin-left:auto}
+nav{display:flex;gap:4px;padding-block:4px 14px}
+nav a{flex:1;text-align:center;padding:10px 2px;color:var(--soft);text-decoration:none;border-radius:14px}
+nav a[aria-current]{color:var(--pink);background:var(--panel);font-weight:700}
+.band>.w{background:var(--panel);border:2px solid var(--gold);color:var(--pink);border-radius:24px;padding:20px;width:calc(100% - 2*max(12px,4vw));max-width:1000px}
+.band button:not(.bare){background:color-mix(in srgb,var(--card) 65%,transparent)}
+.wk{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:22px;text-align:center;line-height:1.3}.wk button{padding-inline:14px}
+.wk b{font-weight:400}
+details{border-top:1px solid var(--line);margin-top:16px}summary{min-height:54px;padding:14px 32px 14px 0;cursor:pointer;list-style:none;position:relative;font-weight:700}summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open]>summary::after{top:27px;transform:rotate(225deg)}
+details>:last-child:not(summary){margin-bottom:18px}.rule{margin:0}.rule summary{font-weight:400}.rule[open] summary{font-weight:700}.rule p{margin:0 0 6px}.rule h3{margin:18px 0 4px}.rule div>h3:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px;background:var(--mist);border-radius:16px;padding:4px}.seg button{background:none;padding-inline:4px;min-height:46px;color:var(--soft);border-radius:12px}.seg button[aria-pressed=true]{background:light-dark(#fdfdfe,#3b465c);color:var(--ink);font-weight:700}
+.figs{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;align-items:end}
+.big{font-size:clamp(40px,11.5vw,64px);font-variant-numeric:tabular-nums;line-height:1.15}.mid{font-size:clamp(22px,5.5vw,30px)}
+.figs small{display:block;font-size:16px}
+.band+.w>.soft,.band+.w>p{margin-top:16px}.figs button{width:100%;padding-inline:10px;line-height:1.3}.e span,.wk div{text-wrap:balance}.verdict{font-weight:600;line-height:1.4;margin:18px 0 0;max-width:none}
+.warn{background:var(--sand);padding:14px 16px;border-radius:14px;margin:12px 0;max-width:none}.bad{color:var(--bad)}.soft{color:var(--soft);font-size:16px}
+section{padding-block:20px}.cols{display:grid;gap:18px;align-items:start}.cols>div,.w>section:not(.cols){background:var(--card);border-radius:24px;padding:22px 18px}
+.w>section:not(.cols){margin-block:4px 20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}.cols>div,.w>section:not(.cols),.band>.w{padding:28px}}
+.day{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;padding:7px 0}.day+.day{border-top:1px solid var(--line)}
+.day b{line-height:1.25}.day b span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.day div{display:grid;gap:6px}.day .e{text-align:left;width:100%;line-height:1.35;padding:10px 14px}.day .e.x{background:var(--sand)}.e span{display:block;font-size:16px;color:var(--soft)}
+.row{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--soft);font-size:16px}.row b,td{font-variant-numeric:tabular-nums}.row b{white-space:nowrap}
+.row b:last-child{flex:none}.row.t{border-top:2px solid var(--edge)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:14px;align-items:end}
+label{display:block;font-size:16px}label input:not([type=checkbox]),label select{margin-top:5px;font-size:18px}
+label.c{display:flex;gap:12px;align-items:center;min-height:48px;font-size:18px;margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end}@media(min-width:600px){.two{grid-template-columns:repeat(3,1fr)}}.pair{display:grid;grid-template-columns:1fr 66px;gap:6px}.pair select{padding-inline:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:right;padding:11px 4px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td:first-child{overflow-wrap:anywhere}th{color:var(--soft);font-weight:400;border:0}td button{padding:6px 10px;text-align:left}
+.ded{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+@media(min-width:600px){.ded{grid-template-columns:1.6fr 1.6fr .8fr .7fr 1.2fr auto}}
+dialog{border:0;border-radius:24px;padding:22px 18px;width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0b0f18a6}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 16px;display:flex;gap:10px;align-items:center}#toast button{background:none;color:inherit;text-decoration:underline}
+@media(max-width:600px){.figs{grid-template-columns:1fr 1.3fr}.figs>:first-child{grid-column:1/-1}header select{max-width:130px}#diff tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding:10px 0}#diff thead tr{border:0;padding:0}#diff td,#diff th{border:0;padding:2px 0}#diff td:first-child{grid-column:1/-1}#diff th:first-child{display:none}#diff td:nth-child(2),#diff th:nth-child(2){text-align:left}}
+.rota th,.rota td{text-align:center;padding:9px 1px;font-size:15px}.rota td.D{background:var(--sand)}.rota td.N{background:var(--panel);color:var(--pink);font-weight:700}
+#u-pics canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}#u-pics.on canvas{touch-action:none;cursor:crosshair;outline:3px solid var(--g)}input[type=file]{padding:10px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="w"><img src="logo.webp" width="84" height="84" alt="USW Local 983, Augusta, Georgia"><h1>Are You Getting Paid<small>USW Local 983</small></h1><select id="who" aria-label="Whose pay"></select></div>
+<nav class="w" aria-label="Views"><a href="#week">Check</a><a href="#history">History</a><a href="#setup">Settings</a></nav></header>
+<main id="main"><div class="w"><section>Loading your saved hours…</section></div></main>
+<footer><div class="w"><p class="soft">Estimates only, not payroll records. If your check looks short, take your stub to your steward or an officer.</p><p class="soft"><a href="#rules">Pay rules and privacy</a></p></div></footer>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="stubread.js?v=8c470d60a3"></script>
+<script src="engine.js?v=8c470d60a3"></script><script src="rates.js?v=8c470d60a3"></script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const hrs = n => +n.toFixed(2) + ' h', dt = (s, o) => Pay.day(s).toLocaleDateString('en-US', o), short = s => dt(s, { month: 'short', day: 'numeric' });
+const TYPES = { shift: 'Worked shift', callin: 'Call-in', wire: 'Wire or clothing call-in', holiday: 'Holiday pay', vacation: 'Vacation week, taken or sold', vacday: 'Single vacation day', funeral: 'Bereavement', jury: 'Jury duty', other: 'Other pay' };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => Pay.iso(new Date());
+const docs = {};                 // id -> person or week
+let who = '', week = Pay.monday(today()), view = 'week', ready = false, note = '', draft = null, undoFn = null;
+
+// Saving. Everything stays in this browser, so nobody needs an account. edits counts changes made since the page opened.
+const LS = 'paycheck-checker';
+let edits = 0;
+const local = () => { try { localStorage.setItem(LS, JSON.stringify(docs)); } catch { note = 'This browser is not letting the page save. Your entries will be lost when you close it.'; } };
+const loadLocal = () => { try { Object.assign(docs, JSON.parse(localStorage.getItem(LS) || '{}')); } catch {} };
+const put = (id, d) => { edits++; docs[id] = d; local(); };
+const drop = id => { edits++; delete docs[id]; local(); };
+
+// The mill's 2026 crew calendar: which crew is on days and on nights for each day of the 28-day cycle.
+const CYCLE = '2026-08-03', DAYS = '4444111333322211114442222333', NIGHTS = '1333222211144442223333444111', CREWS = ['1', '2', '3', '4'];
+const crewOn = (crew, date) => { const i = (Math.round((Pay.day(date) - Pay.day(CYCLE)) / 864e5) % 28 + 28) % 28; return DAYS[i] === crew ? 'D' : NIGHTS[i] === crew ? 'N' : '.'; };
+// Saved defaults. hist keeps what the default was before a change, so past weeks do not move.
+const defFor = w => { const p = docs[who] || {}, h = p.hist || []; return h.length ? h.filter(x => x.from <= w).at(-1) || h[0] : { crew: p.crew || '', job: p.job || '' }; };
+const crewFor = w => docs[wid(w)]?.crew || defFor(w).crew || '';
+const myCrew = (w = week) => { const p = docs[who], c = crewFor(w); return p && p.kind !== 'day' && CREWS.includes(c) ? c : ''; };
+function setDefault(next) {
+  const p = docs[who], now = Pay.monday(today()), old = { crew: p.crew || '', job: p.job || '' }, d = { ...old, ...next };
+  if (['crew', 'job'].every(k => d[k] === old[k])) return;
+  // Weeks already entered are pinned to what they were using.
+  if (old.crew || old.job) for (const [id, w] of Object.entries(docs)) if (w.t === 'w' && w.pid === who && w.entries.length) { const o = defFor(w.start), n = { ...w, crew: w.crew || o.crew, job: w.job || o.job }; if (n.crew !== w.crew || n.job !== w.job) put(id, n); }
+  let hist = p.hist || [];
+  if (['crew', 'job'].some(k => old[k] && d[k] !== old[k])) hist = [...(hist.length ? hist : [{ from: '', ...old }]).filter(x => x.from < now), { from: now, ...d }];
+  else hist = hist.map(x => ({ ...x, crew: x.crew || d.crew, job: x.job || d.job }));   // filling in a blank applies everywhere
+  put(who, { ...docs[who], ...d, hist });
+}
+// The 8 contract holidays (Art. XIV, Sec. 1). Day workers observe a Saturday one on Friday and a Sunday one on Monday.
+function holidays(y, day) {
+  const p = n => String(n).padStart(2, '0'), nth = (m, wd, n) => { const f = `${y}-${p(m)}-01`; return Pay.add(f, (wd - Pay.day(f).getDay() + 7) % 7 + 7 * (n - 1)); }, tg = nth(11, 4, 4), mem = Pay.add(nth(6, 1, 1), -7);
+  const L = [[y + '-01-01', 'New Year’s Day'], [mem, 'Memorial Day'], [y + '-07-04', 'Fourth of July'], [nth(9, 1, 1), 'Labor Day'], [tg, 'Thanksgiving'], [Pay.add(tg, 1), 'Day after Thanksgiving'], [y + '-12-24', 'Christmas Eve'], [y + '-12-25', 'Christmas Day']];
+  if (!day) return L;
+  const seen = new Set(), obs = d => { const w = Pay.day(d).getDay(); return w === 6 ? Pay.add(d, -1) : w === 0 ? Pay.add(d, 1) : d; };
+  // When Christmas Eve and Christmas land on the same observed day, the other moves to the workday before.
+  return L.reverse().map(([d, n]) => { let o = obs(d); while (seen.has(o) || [0, 6].includes(Pay.day(o).getDay())) o = Pay.add(o, -1); seen.add(o); return [o, n]; }).reverse();
+}
+const holWeek = w => { const p = docs[who], end = Pay.add(w, 6), day = p?.kind === 'day', c = myCrew(w); return !p ? [] : [...new Set([+w.slice(0, 4), +end.slice(0, 4), +end.slice(0, 4) + 1])].flatMap(y => holidays(y, day)).filter(([d]) => d >= w && d <= end).map(([d, n]) => ({ id: 'h' + d, type: 'holiday', date: d, note: n, sched: day || (!!c && crewOn(c, d) !== '.') })); };
+const crewWeek = (w, b = myCrew(w)) => [...shifts(w, b), ...holWeek(w).map(e => ({ ...e, sched: docs[who].kind === 'day' || (!!b && crewOn(b, e.date) !== '.') }))];
+const shifts = (w, b) => { return b ? [0, 1, 2, 3, 4, 5, 6].map(n => Pay.add(w, n)).flatMap(d => { const c = crewOn(b, d); return c === '.' ? [] : [{ id: 's' + d, type: 'shift', date: d, start: c === 'D' ? '06:00' : '18:00', end: c === 'D' ? '18:00' : '06:00', lunch: 0 }]; }) : []; };
+const people = () => Object.entries(docs).filter(([, d]) => d.t === 'p').sort((a, b) => a[1].made - b[1].made);
+// The position picked for the week (Monday's) wins over the usual one in Settings.
+const jobFor = w => docs[wid(w)]?.job || defFor(w).job || '';
+const person = (w = week) => { const p = docs[who], job = p && jobFor(w); return p && job ? { ...p, rateOn: d => Rates.on(job, d) } : p || null; };
+const jobName = id => { const x = Rates.find(id); return x ? x.job : ''; };
+// Names payroll uses for the same jobs, where a time card and its rate confirm the match.
+const PAYROLL = { 'Paper Machine 1 & 3/4th hand Winder Asst tech': 'First Asst B', 'Paper Machine 1 & 3/Machine helper': 'Second Asst PM1' }, stubName = x => { const n = PAYROLL[x.dept + '/' + x.job]; return n ? ' (' + n + ' on stubs)' : ''; };
+const DEPTS = [...new Set(Rates.list.map(x => x.dept))];
+// Department first, then only that department's jobs. Changing the department saves nothing until a job is picked.
+const jobOpts = (dept, on, date) => {
+  const L = Rates.list.filter(x => x.dept === dept), has = L.some(x => x.id === on);
+  return (has ? '' : `<option value="">${dept ? 'Choose a job' : 'Pick a department first'}</option>`) + [1, 2].map(t => `<optgroup label="Tier ${t}, ${t === 1 ? 'grandfathered before 1/1/08' : 'everyone else'}">${L.filter(x => x.tier === t).map(x => `<option value="${esc(x.id)}"${on === x.id ? ' selected' : ''}>${esc(x.job + stubName(x))}, $${Rates.on(x.id, date).toFixed(2)}</option>`).join('')}</optgroup>`).join('');
+};
+const jobPick = (id, attr, on, date, none, label = 'Job') => { const dept = Rates.find(on)?.dept || ''; return `<label>Department<select id="${id}-dept" data-dept="${id}" data-on="${esc(on)}" data-date="${date}"><option value="">${esc(none)}</option>${DEPTS.map(x => `<option${x === dept ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><label${dept ? '' : ' hidden'}>${label}<select id="${id}" ${attr}>${jobOpts(dept, on, date)}</select></label>`; };
+const wid = (w = week) => who + '_' + w;
+// Weeks saved before holidays filled in by themselves get them too, once: hol marks a week that already has them.
+const wk = (w = week) => { const d = docs[wid(w)]; return !d ? { t: 'w', pid: who, start: w, hol: 1, entries: crewWeek(w), stub: {} } : d.hol ? d : { ...d, hol: 1, entries: [...d.entries, ...holWeek(w).filter(h => !d.entries.some(e => e.type === 'holiday' && e.date === h.date))] }; };
+// Each entry takes the position picked for its own week, or for that day, no matter which week the hours are paid in.
+const priced = w => wk(w).entries.map(e => { const m = Pay.monday(e.date), p = person(m), base = p.rateOn ? p.rateOn(e.date) : Pay.num(p.rate); return { ...e, base, rate: e.job ? Rates.on(e.job, e.date) : e.rate }; });
+// Deductions and payday read from a week's own stub win over the ones in Settings.
+// We are paid every two weeks. This date starts one of the pay periods; per overrides it.
+const PER = '2026-12-07', perKnown = () => docs[who]?.per || PER;
+const perStart = (w = week) => Pay.add(w, -7 * (Math.abs(Math.round((Pay.day(w) - Pay.day(perKnown())) / 6048e5)) % 2)), perWeeks = (w = week) => { const a = perStart(w); return [a, Pay.add(a, 7)]; };
+const span = a => short(a) + ' to ' + short(Pay.add(a, 13));
+// The stub belongs to the check, and is kept with the first of its two weeks unless the second already holds one.
+const stubWk = (w = week) => perWeeks(w).find(x => { const d = docs[wid(x)]; return d && (d.ded || Object.values(d.stub || {}).some(v => v !== '' && v !== undefined)); }) || perStart(w);
+const stubOf = (w = week) => wk(stubWk(w)).stub;
+const forCheck = w => { const a = perStart(w), p = person(a) || person(w), d = wk(stubWk(w)), lag = d.stub.payday ? Math.round((Pay.day(d.stub.payday) - Pay.day(a)) / 864e5) - 7 : p.lag; return { ...p, lag, ded: d.ded || p.ded }; };
+const grossWeeks = w => perWeeks(w).map(x => Pay.gross(person(x), [-7, 0, 7].flatMap(n => priced(Pay.add(x, n))), x));
+// With no dues amount, estimate them: 1.45% of gross plus 2 cents an hour on each check, with no monthly cap. An amount from a stub or typed in, even 0, always wins.
+const duesOn = w => !!wk(stubWk(w)).ded || docs[who].ded.some(d => SLOTS[3][2](d) && has(d.amt));
+const duesEst = w => { const L = grossWeeks(w), sum = k => L.reduce((a, r) => a + r[k], 0); return Pay.cents(sum('gross') * .0145 + sum('worked') * .02); };
+const result = w => { const p = forCheck(w), est = duesOn(w) ? 0 : duesEst(w); return Pay.settle(est ? { ...p, ded: [...p.ded.filter(d => !SLOTS[3][2](d)), { name: 'Union dues, estimate', kind: 'post', amt: String(est), unit: '$', freq: 'every' }] } : p, grossWeeks(w), perStart(w)); };
+const rateNow = () => { const p = person(); return p ? (p.rateOn ? p.rateOn(week) : Pay.num(p.rate)) : 0; };
+const weekOf = e => Pay.monday(e.date);
+const newPerson = name => { const id = uid(); put(id, { t: 'p', made: Date.now(), name, kind: 'tour', rate: '', job: '', filing: 's', ga: 's', state: 'GA', ded: [], holx: '' }); who = id; return id; };
+const toast = (msg, undo) => { undoFn = undo; const t = $('#toast'); t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button data-a="undo">Undo</button>' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 7000); };
+
+const usual = date => person().kind === 'day' ? { type: 'shift', date, start: '07:00', end: '15:30', lunch: 30 } : { type: 'shift', date, start: '06:00', end: '18:00', lunch: 0 };
+const say = e => {
+  const t = s => { const [h, m] = s.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' a.m.' : ' p.m.'); };
+  if (Pay.isWork(e)) return t(e.start) + ' to ' + t(e.end) + ', ' + hrs(Pay.minutes(e, docs[who].round !== 'none').length / 60) + (e.job ? ', ' + jobName(e.job) : Pay.num(e.rate) ? ', at ' + money(Pay.num(e.rate)) : '') + (e.qc > 0 ? ', quick change' : '') + (e.hol ? ', holiday worked' : '');
+  return { holiday: (e.note ? e.note + ', ' : '') + '8 h', vacation: person().kind === 'day' ? '1 week' : '1 week, 48 h', vacday: person().kind === 'day' ? '1 day' : '1 day, 12 h', funeral: hrs(Pay.num(e.hours)), jury: hrs(Pay.num(e.hours)) + ', court paid ' + money(Pay.num(e.amt)), other: (e.note ? e.note + ', ' : '') + money(Pay.num(e.amt)) }[e.type];
+};
+
+// Sections that open and stay open while the page redraws.
+const shown = new Set(), fold = (id, title, body, on) => `<details id="f-${id}"${on || shown.has(id) ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
+const has = x => x !== undefined && x !== '';
+const VAC = /^\W*v[a-z]{1,5}\b|vac/i, HOL = /^\W*(hol|hph)\b|holiday/i;
+// What the stub shows against what the app expects. Pay that corrects an earlier check is set aside before comparing.
+function compare(w = week) {
+  const r = result(w), s = stubOf(w), L = s.lines || [], before = lowLines(Pay.add(perStart(w), -14)), owed = Pay.cents(before.reduce((a, x) => a + x.off, 0)), mine = perWeeks(w).flatMap(x => wk(x).entries), got = re => L.some(x => re.test(x.name) && Pay.num(x.amt));
+  const odd = L.filter(x => !Pay.num(x.hours) && Pay.num(x.amt) && !IMP.test(x.name) && !VAC.test(x.name)), low = lowLines(w), wwr = Pay.num(s.wwr) && r.wwr ? Pay.cents((r.wwrRate - Pay.num(s.wwr)) * r.wwr) : 0;
+  const hd = has(s.reg) && has(s.ot) ? +(Pay.num(s.reg) + Pay.num(s.ot) - r.worked).toFixed(2) : 0, miss = [got(VAC) && !mine.some(e => e.type === 'vacation' || e.type === 'vacday') && 'vacation', got(HOL) && !mine.some(e => e.type === 'holiday') && 'holiday'].filter(Boolean);
+  return { r, s, odd, low, wwr, hd, miss, owed, before, gd: has(s.gross) ? Pay.cents(Pay.num(s.gross) - odd.reduce((a, x) => a + Pay.num(x.amt), 0) - r.gross) : null };
+}
+// What comes out of the check. A check with its own stub keeps that stub's amounts; every other check uses the saved ones.
+const SLOTS = [['Medical', 'pre', d => /^med|health ins/i.test(d.name)], ['Dental', 'pre', d => /^den/i.test(d.name)], ['Vision', 'pre', d => /^vis/i.test(d.name)], ['Union dues', 'post', d => /dues|u983/i.test(d.name)], ['401(k)', 'k', d => d.kind === 'k'], ['401(k) loan', 'post', d => /loan/i.test(d.name)]];
+const ownDed = () => wk(stubWk()).ded, dedNow = () => ownDed() || docs[who].ded, hasDed = () => dedNow().some(d => Pay.num(d.amt));
+const setDed = L => { const x = stubWk(); ownDed() ? put(wid(x), { ...wk(x), ded: L }) : put(who, { ...docs[who], ded: L }); };
+const slotAt = L => { const used = new Set(); return SLOTS.map(([, , is]) => { const i = L.findIndex((d, n) => !used.has(n) && d.kind !== 'imp' && is(d)); if (i >= 0) used.add(i); return i; }); };
+const KINDS = [['pre', 'Before tax (insurance)'], ['k', '401(k), traditional'], ['post', 'After tax'], ['imp', 'Taxed benefit, not cash (GL50)']];
+// A 401(k) that is a whole percent of gross is remembered as that percent, so it follows the size of the check.
+const forFuture = (ded, g, old) => [...ded.map(x => { const was = old.find(y => y.name === x.name), pc = g ? Pay.num(x.amt) / g * 100 : 0, whole = Math.round(pc); return { ...x, freq: was?.freq || 'every', ...(x.unit !== '%' && x.kind === 'k' && whole && Math.abs(pc - whole) < .02 ? { amt: String(whole), unit: '%' } : {}) }; }), ...old.filter(y => y.freq === 'month' && !ded.some(x => x.name === y.name))];
+function outHTML() {
+  const r = result(week), imp = new Set(dedNow().filter(d => d.kind === 'imp').map(d => d.name)), row = (l, a) => `<div class="row"><span>${esc(l)}</span><b>${a}</b></div>`;
+  return `<div class="row t"><b>Gross pay</b><b>${money(r.gross)}</b></div>${[...r.tax, ...r.ded.filter(l => !imp.has(l.label))].map(l => row(nice(l.label), l.amt ? '-' + money(l.amt) : money(0))).join('')}<div class="row t"><b>${hasDed() ? 'Take-home, about' : duesOn(week) ? 'After taxes, about' : 'After taxes and dues, about'}</b><b>${money(r.net)}</b></div>`;
+}
+const netHTML = () => { const r = result(week); return `<div class="row t"><b>${hasDed() ? 'Take-home, about' : duesOn(week) ? 'After taxes, about' : 'After taxes and dues, about'}</b><b>${money(r.net)}</b></div>${hasDed() ? '' : '<p class="soft">Upload a stub or enter your insurance and 401(k) to finish this.</p>'}`; };
+function taxForm() {
+  const p = docs[who], inp = (k, l) => `<label>${l}<input id="p-${k}" data-p="${k}" inputmode="decimal" value="${esc(p[k])}"></label>`;
+  const sel = (k, l, o) => `<label>${l}<select id="p-${k}" data-p="${k}">${o.map(([a, b]) => `<option value="${a}"${String(p[k] ?? '') === a ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`, chk = (k, l) => `<label class="c"><input type="checkbox" id="p-${k}" data-p="${k}"${p[k] ? ' checked' : ''}>${l}</label>`;
+  return fold('taxes', 'Tax withholding', `<p class="soft">Copy these from your W-4 and G-4. The app figures the tax from them.</p><div class="f">${sel('filing', 'W-4 filing status', [['s', 'Single or married separately'], ['m', 'Married jointly'], ['h', 'Head of household']])}${inp('w3', 'W-4 credits (Step 3), $ a year')}${sel('ga', 'Georgia G-4 status', [['s', 'Single or head of household'], ['m1', 'Married, one works'], ['m2', 'Married, both work']])}</div>${chk('fedNone', 'No federal tax comes out of my checks')}
+  ${fold('w4', 'Other W-4 and G-4 lines', `${chk('two', 'W-4 Step 2 box is checked')}<div class="f">${inp('w4c', 'W-4 Step 4(c) extra, $ a check')}${inp('w4a', 'W-4 Step 4(a) other income')}${inp('w4b', 'W-4 Step 4(b) deductions')}${inp('gadep', 'G-4 dependents')}${sel('state', 'State tax', [['GA', 'Georgia'], ['none', 'None']])}</div>`)}`);
+}
+function amtsHTML() {
+  const L = dedNow(), at = slotAt(L), val = n => esc(L[at[n]]?.amt), box = n => `<label>${SLOTS[n][0]}${L[at[n]]?.freq === 'month' ? ', first check of the month' : L[at[n]]?.unit === '%' ? ', %' : ', $'}<input id="o-${n}" data-slot="${n}" inputmode="decimal" value="${val(n)}"${n === 3 && !ownDed() ? ` placeholder="${duesEst(week).toFixed(2)} est."` : ''}></label>`;
+  const rest = L.map((d, i) => [d, i]).filter(([, i]) => !at.includes(i)), pct = at[4] < 0 || L[at[4]].unit === '%';
+  return `${ownDed() ? `<p class="warn">These came from the stub for this check. A change here stays with this check.</p><div class="acts" style="margin:0 0 14px"><button data-a="future">Use these for future checks</button></div>` : '<p class="soft">Type what your stub shows. The app remembers it.</p>'}
+  <h3>Insurance</h3><div class="two">${[0, 1, 2].map(box).join('')}</div>
+  <h3>Union dues and 401(k)</h3><div class="two">${box(3)}${box(5)}<label for="o-4">401(k)<span class="pair"><input id="o-4" data-slot="4" inputmode="decimal" value="${val(4)}"><select id="o-4u" data-slotu="4" aria-label="401(k) percent or dollars"><option${pct ? ' selected' : ''}>%</option><option${pct ? '' : ' selected'}>$</option></select></span></label></div><p class="soft" style="margin-top:10px">Leave dues blank and the app estimates them. Enter 0 if you do not pay dues.</p>
+  ${fold('else', 'Anything else', `${rest.length ? '' : '<p class="soft">Life or disability insurance, Roth 401(k), child support and so on.</p>'}${rest.map(([d, i]) => `<div class="ded"><input id="d-${i}-name" data-d="${i}" data-k="name" aria-label="Name" placeholder="Name" value="${esc(d.name)}"><input id="d-${i}-amt" data-d="${i}" data-k="amt" aria-label="Amount, ${d.unit === '%' ? 'percent' : 'dollars'}" inputmode="decimal" placeholder="Amount, ${d.unit === '%' ? '%' : '$'}" value="${esc(d.amt)}"><select id="d-${i}-kind" data-d="${i}" data-k="kind" aria-label="Kind">${KINDS.map(([a, b]) => `<option value="${a}"${d.kind === a ? ' selected' : ''}>${b}</option>`).join('')}</select><button data-a="delded" data-i="${i}">Remove</button></div>`).join('')}<div class="acts"><button data-a="ded">Add another line</button></div>`, rest.length > 0)}${taxForm()}`;
+}
+function bandHTML() {
+  const { r, gd, hd, miss, odd } = compare();
+  const v = gd === null ? '' : Math.abs(hd) > .01 || miss.length ? [Math.abs(hd) > .01 ? 'Your stub shows ' + hrs(Math.abs(hd)) + (hd > 0 ? ' more' : ' less') + ' worked than the app has.' : '', miss.length ? 'It also has ' + miss.join(' and ') + ' pay that is not in your hours.' : '', 'Fix your hours below to finish the check.'].join(' ').replace(/^ It also/, 'Your stub') : (Math.abs(gd) < 1 ? 'Your gross pay looks right.' : 'Your gross pay looks ' + money(Math.abs(gd)) + (gd < 0 ? ' short.' : ' over.')) + (odd.length ? ' That leaves out ' + money(odd.reduce((a, x) => a + Pay.num(x.amt), 0)) + ' in adjustments.' : '');
+  return `<div class="figs"><div><small>Gross pay should be</small><div class="big">${money(r.gross)}</div></div><div><small>Hours</small><div class="big mid">${+r.worked.toFixed(2)}</div><small>${+r.ot.toFixed(2)} overtime</small></div><div>${hasDed() ? `<small>Take-home, about</small><div class="big mid">${money(r.net)}</div>` : ''}</div></div>${v ? `<p class="verdict">${v}</p>` : ''}`;
+}
+function mathHTML() {
+  const r = result(week), row = (l, h, a, c) => `<div class="row"><span>${esc(l)}<small>${esc(h)}${c ? '. ' + esc(c) : ''}</small></span><b>${money(a)}</b></div>`;
+  if (!r.lines.length) return '<p>Add a shift and the pay lines appear here, each with the contract article behind it.</p>';
+  return `${r.parts.map((g, i) => `<h3>Week of ${short(perWeeks()[i])}</h3>${g.lines.length ? g.lines.map(l => row(l.label, l.how, l.amt, l.cite)).join('') + `<div class="row"><b>Week total, ${hrs(g.worked)}</b><b>${money(g.gross)}</b></div>` : '<p class="soft">No hours this week.</p>'}`).join('')}${r.imputed ? row('Taxed benefit', 'counted as pay for tax, not paid in cash', r.imputed, '') : ''}<div class="row t"><b>Gross pay, both weeks</b><b>${money(r.gross)}</b></div>
+  ${Math.abs(r.paid - r.clocked) > .001 ? `<p class="warn">Rounding ${r.paid < r.clocked ? 'took away' : 'added'} ${Math.round(Math.abs(r.paid - r.clocked) * 60)} minutes on this check’s shifts. Clocked ${hrs(r.clocked)}, paid ${hrs(r.paid)}.</p>` : ''}${r.warn.map(w => `<p class="warn">${esc(w)}</p>`).join('')}
+  <p class="soft">Tax year ${r.payday.slice(0, 4)}, using a payday of ${short(r.payday)}. Taxes are figured on a two-week check. Withholding is an estimate and depends on your W-4 and G-4 answers.</p>`;
+}
+// Hours worked that the stub paid below the rate of the position picked. AUGWWR has its own line; overtime, vacation and holidays are left out.
+const lowLines = w => { const p = person(perStart(w)), want = p?.rateOn ? p.rateOn(perStart(w)) : 0; return (stubOf(w).lines || []).map(x => ({ n: x.name, h: Pay.num(x.hours), r: Pay.num(x.rate) })).filter(x => x.h > 0 && x.r > 0 && x.r < want - .005 && !/WWR|over\s*time|^\W*(OT|v[a-z]{1,5}|hol|hph)|vac|holiday/i.test(x.n)).map(x => ({ ...x, want, off: Pay.cents(x.h * (want - x.r)) })); };
+function diffHTML() {
+  const { r, s, odd, low, wwr, owed, before } = compare(), W = [];
+  if (wwr > .01) W.push(`${hrs(r.wwr)} from Monday morning (AUGWWR) paid at ${money(Pay.num(s.wwr))}. At your job’s rate, ${money(r.wwrRate)}, you are <b>${money(wwr)} short</b>.`);
+  low.forEach(x => W.push(`${hrs(x.h)} paid at ${money(x.r)}. At your job’s rate, ${money(x.want)}, you are <b>${money(x.off)} short</b>.`));
+  odd.forEach(x => W.push(`${esc(nice(x.name))}, ${money(Pay.num(x.amt))}: ${before.length && Math.abs(owed - Pay.num(x.amt)) < .02 ? 'this equals what your last check was short for ' + hrs(before.reduce((a, y) => a + y.h, 0)) + ' at a lower rate, so it looks like the correction.' : 'the stub does not say what this is for. Ask payroll.'}`));
+  const L = [['Straight-time hours', 'reg', r.straight, hrs], ['Overtime hours', 'ot', r.ot, hrs], ['Gross pay', 'gross', r.gross, money], ...(hasDed() && duesOn(week) ? [['Take-home', 'net', r.net, money]] : []), ['Base rate', 'rate', rateNow(), money], ...r.tax.map((t, i) => [t.label.replace(' withholding', ' tax').replace(/,.*/, ''), ['ss', 'med', 'fed', 'st'][i], t.amt, money])].filter(x => has(s[x[1]]));
+  if (!L.length && !W.length) return '';
+  return W.map(x => `<p class="warn">${x}</p>`).join('') + (L.length ? fold('lines', 'Compare line by line', `<table><thead><tr><th>Line</th><th>Should be</th><th>Stub</th><th>Off by</th></tr></thead><tbody>${L.map(([l, k, x, f]) => { const d = Pay.cents(Pay.num(s[k]) - x); return `<tr><td>${l}</td><td>${f(x)}</td><td>${f(Pay.num(s[k]))}</td><td class="${d <= -.05 ? 'bad' : ''}">${d > 0 ? '+' : ''}${f(d)}</td></tr>`; }).join('')}</tbody></table>${s.lines?.length ? '<h3>Pay lines on the stub</h3>' + stubLines(s.lines) : ''}`) : '') + '<div class="acts"><button data-a="copy">Copy for my steward</button></div>';
+}
+// Plain names for the codes on our stubs. Anything not on the list is shown as printed.
+const PLAIN = [[/^hourly$/i, 'Straight time'], [/^otp$/i, 'Overtime'], [/^augwwr$/i, 'Monday morning hours (AUGWWR)'], [/^a[ji]m$/i, 'Adjustment (AJM)'], [/^gl[5s][o0]$/i, 'Life insurance benefit, taxed only (GL50)'], [/^hol$/i, 'Holiday'], [/^vwksl$/i, 'Vacation (VWKSL)'], [/^\W*vac rate$/i, 'Vacation rate (Vac Rate)'], [/^401pretax$/i, '401(k)'], [/^[4a][0od]1\s*l/i, '401(k) loan'], [/^den$/i, 'Dental'], [/^med$/i, 'Medical'], [/^vis$/i, 'Vision'], [/^ltd[_ ]*vol$/i, 'Long-term disability'], [/^u[o09gq][s8][3s]$/i, 'Union dues']];
+const nice = n => PLAIN.find(x => x[0].test(String(n).trim()))?.[1] || n;
+const IMP = /^\W*GL[S5][O0]|\bGTL\b|group term|imputed/i;
+const stubLines = L => `<table><thead><tr><th>Line</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(nice(x.name))}</td><td>${x.hours ? esc(x.hours) : ''}</td><td>${x.rate ? money(Pay.num(x.rate)) : ''}</td><td>${money(Pay.num(x.amt))}</td></tr>`).join('')}</tbody></table>`;
+const pickers = (tour, crew, job, start) => `${tour ? `<label>Crew<select id="wk-crew" data-wk="crew">${crew ? '' : '<option value="">Choose a crew</option>'}${CREWS.map(c => `<option value="${c}"${c === crew ? ' selected' : ''}>Crew ${c}</option>`).join('')}${start ? `<option value="day"${docs[who].kind === 'day' ? ' selected' : ''}>Day worker, 8-hour</option>` : ''}</select></label>` : ''}${jobPick('wk-job', 'data-wk="job"', job, week, job ? 'Choose a department' : Pay.num(docs[who].rate) ? 'Typed rate, ' + money(Pay.num(docs[who].rate)) : 'Choose a department', start ? 'Job' : 'Job, set on Monday')}`;
+const isDef = () => { const p = docs[who]; return (p.kind === 'day' || crewFor(week) === (p.crew || '')) && jobFor(week) === (p.job || ''); };
+const wkNav = () => `<div class="wk"><button data-a="prev" aria-label="Previous check">Back</button><div><b>${span(perStart())}</b>${perStart().slice(0, 4) === today().slice(0, 4) ? '' : `<br><b>${perStart().slice(0, 4)}</b>`}</div><button data-a="next" aria-label="Next check">Next</button></div>`;
+
+const rota = () => {
+  const crew = docs[who].crew;
+  if (!CREWS.includes(crew)) return '<p class="soft">Pick a crew to fill in the 12-hour rotation by itself.</p>';
+  const m = Pay.monday(today());
+  return `<table class="rota"><thead><tr><th>Week of</th>${'MTWTFSS'.split('').map(x => `<th>${x}</th>`).join('')}<th>Hours</th></tr></thead><tbody>${[0, 1, 2, 3].map(i => { const w = Pay.add(m, 7 * i), c = [0, 1, 2, 3, 4, 5, 6].map(n => crewOn(crew, Pay.add(w, n))); return `<tr><td>${short(w)}</td>${c.map(x => `<td class="${x === '.' ? '' : x}">${x === '.' ? 'off' : x}</td>`).join('')}<td>${c.filter(x => x !== '.').length * 12}</td></tr>`; }).join('')}</tbody></table><p class="soft">D is 6 a.m. to 6 p.m. and N is 6 p.m. to 6 a.m. From the mill’s 2026 crew calendar. Dates in 2027 assume the same cycle keeps going.</p>`;
+};
+const V = {
+  week() {
+    if (!rateNow()) return `${inApp ? '' : `<div class="w"><section style="margin-bottom:20px"><h2>Put it on your phone first</h2><p>${/iPhone|iPad/.test(navigator.userAgent) ? 'Tap the Share button in Safari, then Add to Home Screen.' : 'Open your browser menu, then tap Add to Home screen or Install.'} Then open 983 Pay from your home screen. What you enter here in the browser may not carry over.</p></section></div>`}<div class="band"><div class="w"><h2>See what your check should be</h2><p>Pick your crew and job. Your shifts fill in by themselves.</p><div class="f">${pickers(true, docs[who].crew || '', '', true)}</div><div class="acts"><button class="bare" data-a="tosetup">My job is not listed</button></div></div></div>`;
+    const w = wk(), days = [0, 1, 2, 3, 4, 5, 6].map(n => Pay.add(week, n)), extra = w.entries.filter(e => e.date > days[6]).map(e => e.date);
+    const st = stubOf(), typed = Object.entries(st).some(([k, v]) => k !== 'lines' && has(v)), jn = jobFor(week) ? jobName(jobFor(week)) : 'Typed rate', crew = crewFor(week);
+    return `<div class="band"><div class="w">${wkNav()}<div id="band">${bandHTML()}</div></div></div><div class="w"><section class="cols"><div><h2>1. Check your hours</h2><p>${myCrew() ? 'Crew ' + esc(crew) + ', ' : ''}${esc(jn)}, ${money(rateNow())} an hour. Tap a shift to change it.</p>
+    <div class="seg">${perWeeks().map(a => `<button data-a="pickwk" data-w="${a}" aria-pressed="${a === week}">Week of ${short(a)}</button>`).join('')}</div>
+    ${[...days, ...new Set(extra)].filter(d => w.entries.some(e => e.date === d)).map(d => `<div class="day"><b>${dt(d, { weekday: 'short' })}<span>${short(d)}</span></b><div>${w.entries.filter(e => e.date === d).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1).map(e => `<button class="e${e.type === 'shift' ? '' : ' x'}" data-a="edit" data-id="${esc(e.id)}">${TYPES[e.type]}<span>${esc(say(e)).replace(/ (?=[ap]\.m|h |paid|to |[\d:]+ [ap]\.m)/g, '\u00a0')}</span></button>`).join('')}</div></div>`).join('') || '<p>Nothing entered this week.</p>'}
+    ${w.entries.some(e => e.type === 'holiday' && w.entries.some(x => x.date === e.date && x.type === 'shift')) ? '<p class="soft" style="margin-top:12px">Off on the holiday? Tap that shift and delete it.</p>' : ''}
+    <div class="acts" style="margin:14px 0"><button data-a="add">Add a call-in, vacation or extra time</button></div>
+    ${fold('job', 'Change crew or job this week', `<p class="soft">For one day only, tap that shift instead.</p><div class="f">${pickers(docs[who].kind !== 'day', crew, jobFor(week))}</div>${isDef() ? '' : '<div class="acts"><button class="go" data-a="mkdef">Use this every week</button></div>'}<div class="acts">${docs[who].kind === 'day' ? '<button data-a="fill">Fill Mon to Fri</button>' : ''}${myCrew() ? (docs[wid()] ? '<button data-a="reset">Put back crew schedule</button>' : '') : '<button data-a="copywk">Copy last week’s shifts</button>'}${w.entries.length ? '<button class="bare" data-a="clear">Clear week</button>' : ''}</div>`)}
+    ${fold('math', 'How your pay adds up', `<div id="math">${mathHTML()}</div>`)}</div>
+    <div><h2>2. Check your stub</h2><div class="acts" style="margin:0 0 14px"><button class="go" data-a="upload">Upload a stub</button>${typed ? '<button class="bare" data-a="nostub">Clear stub</button>' : ''}</div><div id="diff">${diffHTML()}</div>
+    ${fold('type', typed ? 'Stub numbers' : 'Type it in instead', `<p class="soft">Leave blank anything the stub does not show.</p><div class="f">${[['gross', 'Gross pay, $'], ['reg', 'Straight-time hours worked'], ['ot', 'Overtime hours'], ['net', 'Take-home, $'], ...(result(week).wwr ? [['wwr', 'Rate paid on AUGWWR hours, $']] : [])].map(([k, l]) => `<label>${l}<input id="stub-${k}" data-stub="${k}" inputmode="decimal" value="${esc(st[k])}"></label>`).join('')}</div>`)}</div>
+    <div id="outs"><h2>3. Your take-home pay</h2><div id="net">${netHTML()}</div>${fold('outl', 'See what comes out', `<div id="out">${outHTML()}</div>`)}${fold('amts', hasDed() ? 'Change your amounts' : 'Enter your amounts', `<div id="amts">${amtsHTML()}</div>`)}</div></section></div>`;
+  },
+  history() {
+    const L = rateNow() ? [...new Set(Object.values(docs).filter(d => d.t === 'w' && d.pid === who && d.entries.length).map(d => perStart(d.start)))].sort().reverse() : [];
+    if (!L.length) return '<div class="w"><section><h2>No checks yet</h2><p>Each two-week check you log is listed here with its expected pay, the stub, and the difference.</p></section></div>';
+    let sum = 0;
+    const rows = L.map(a => { const c = compare(a), r = c.r, off = Math.abs(c.hd) > .01 || c.miss.length, d = c.gd !== null && !off ? c.gd : 0; if (Math.abs(d) >= 1) sum += d; return `<tr><td><button data-a="open" data-w="${a}">${span(a)}, ${a.slice(0, 4)}</button></td><td>${+r.worked.toFixed(2)}</td><td>${money(r.gross)}</td><td class="${d <= -1 ? 'bad' : ''}">${c.gd === null ? 'No stub' : off ? 'Hours differ' : Math.abs(d) < 1 ? 'Looks right' : (d > 0 ? '+' : '') + money(d)}</td></tr>`; });
+    return `<div class="w"><section><h2>${Math.abs(sum) < 1 ? 'Nothing off in the checks compared' : money(Math.abs(sum)) + (sum < 0 ? ' short' : ' over') + ' across the checks compared'}</h2><table><thead><tr><th>Check</th><th>Hours</th><th>Should be</th><th>Stub</th></tr></thead><tbody>${rows.join('')}</tbody></table></section></div>`;
+  },
+  setup() {
+    const p = docs[who], inp = (k, l, x = 'inputmode="decimal"') => `<label>${l}<input id="p-${k}" data-p="${k}" ${x} value="${esc(p[k])}"></label>`;
+    const sel = (k, l, o, v = p[k]) => `<label>${l}<select id="p-${k}" data-p="${k}">${o.map(([a, b]) => `<option value="${esc(a)}"${String(v ?? '') === String(a) ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
+    const chk = (k, l, on) => `<label class="c"><input type="checkbox" id="p-${k}" data-p="${k}"${on ? ' checked' : ''}>${l}</label>`;
+    return `<div class="w"><section style="max-width:680px"><h2>Your job</h2><div class="f">${sel('kind', 'Schedule', [['tour', 'Tour worker, 12-hour'], ['day', 'Day worker, 8-hour']])}${p.kind === 'day' ? '' : sel('crew', 'Crew', [['', 'Choose a crew'], ...CREWS.map(c => [c, 'Crew ' + c])])}</div>
+    <div class="f">${jobPick('p-job', 'data-p="job"', p.job, today(), 'Not listed, I’ll type the rate', 'Job')}${p.job ? '' : inp('rate', 'Hourly rate, $')}</div><p class="soft">${p.job ? 'A change starts this week.' : 'Maintenance jobs are not listed yet. Type your rate and the app does the rest.'}</p>
+    <div class="acts" style="margin:0 0 18px"><button data-a="todeds">Insurance, dues, 401(k) and taxes</button></div>
+    ${p.kind === 'day' ? '' : fold('rota', 'My crew’s schedule', rota())}
+    ${fold('more', 'More settings', `<div class="f">${sel('round', 'How punches are paid', [['15', '7-minute rule, nearest 15 minutes'], ['none', 'Actual punches, to the minute']], p.round || '15')}</div>
+    <div class="f">${inp('lastGross', 'Last year’s gross pay, $ (for vacation)')}</div>${chk('v1350', 'Worked more than 1,350 hours last year', p.v1350 !== false)}
+    <div class="f">${sel('lag', 'Payday', [[11, 'Friday after the pay period ends'], [18, 'One Friday later']], p.lag || 11)}${(() => { const m = Pay.monday(today()), o = [Pay.add(m, -7), m].map(a => [a, span(a)]); return sel('per', 'Two-week pay period', o, perStart(m)); })()}</div>
+    <div class="f">${inp('name', 'Name shown in the app', 'autocomplete="off"')}</div><div class="acts"><button data-a="addp">Add another person</button><button class="bare" data-a="delp">Erase ${esc(p.name || 'this person')} and all hours</button></div>`)}
+    <div class="acts" style="margin-top:28px"><button class="go" data-a="toweek">Go to my check</button></div></section></div>`;
+  },
+  rules() {
+    const R = [['Two-week check', 'We are paid every two weeks. The app figures overtime for each week on its own, then adds the two weeks for gross pay, taxes and deductions.', 'From recent stubs, not contract text'], ['Weekly overtime', 'Time and one-half after 40 hours in the week.', 'Art. IX, Sec. 2, p. 15'], ['Daily overtime', 'Day workers: time and one-half after 8 hours in the 24 hours from the start of the shift. 12-hour tour workers are paid overtime after 40 hours in the week. The written text says over 8 hours in a day and names no group.', 'Art. IX, Sec. 2, p. 15'], ['Monday morning hours (AUGWWR)', 'The pay week for tour workers turns at 10 a.m. Monday. The first 4 hours of a Monday day shift are paid in the week before, which takes that week from 36 to 40. They are moved, not added. Day workers turn at 7 a.m.', 'Art. X, Sec. 5'], ['Clock punches', 'Punches are paid to the nearest 15 minutes: 1 to 7 minutes past a quarter hour rounds back, 8 to 14 rounds forward. The contract says actual timeclock punches and does not mention rounding. Settings can switch it to actual punches.', 'Art. IX, Sec. 6, p. 16. The rounding is mill practice, as recent time cards show'], ['No doubling up', 'The same hour never counts twice. Daily overtime counts toward weekly overtime, and the app pays whichever is greater.', 'Art. IX, Sec. 3, p. 15'], ['Over 16 hours', 'Work past 16 hours in 24 pays time and one-half from the first hour until you have 8 hours off. Call-in and voluntary training hours do not count toward the 16.', 'Art. IX, Sec. 4, p. 16'],['What counts toward 40', 'Hours worked, plus holiday hours when you were scheduled and off. Jury duty and single vacation days do not count. Nothing we read says a vacation week or bereavement counts, so the app leaves them out.', 'Art. IX, Sec. 3; Art. XII, Sec. 4; Art. XIV, Sec. 2; Clearwater MOU, p. 8'],['Not in the contract', 'We found no double time, no seventh-day or Sunday premium, and no extra rate for working a holiday.', 'Pages 3 to 76, except a few spots the scan garbled'], ['Quick change', 'At least 2 hours of premium pay when you are moved off your regular shift, the move makes you work over 8 hours in 24, and it is not a plant shutdown. You enter the hours owed.', 'Art. IX, Sec. 3, p. 16, and Exhibit E, p. 47'],['If your check is short', 'Talk to your steward right away. A grievance must be presented within 10 days after the cause.', 'Art. IV, Sec. 2 and 3E, p. 5 to 7'], ['Position', 'Every hour pays the rate of the position picked for that shift, whichever week the hours are paid in. It changes only when a different position is picked. If the Company moves someone to a lower job for its own convenience, they keep their regular rate: check that box on the shift.', 'Art. IX, Sec. 1, p. 15, and Exhibit A'], ['Call-in', '4 hours of straight time or time and one-half for hours worked, whichever is more. None is owed with 16 or more hours’ notice.', 'Art. XI, Sec. 1, p. 24'], ['Sent home', 'At least 4 hours’ pay if you report as scheduled, with some exceptions. One is a schedule change you did not see: the contract says the Company may send the junior employee home “with no pay penalty,” so check the schedule.', 'Art. XI, Sec. 1, p. 24, and p. 63'], ['Wire or clothing call-in', 'At least 5 hours of straight time. It stands alone and is not used to figure overtime.', 'Art. XI, Sec. 2, p. 24'], ['Holidays', '8 hours at your base rate for each of the 8 holidays: New Year’s Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving, the day after, Christmas Eve and Christmas Day. If you were scheduled and were off, those hours count toward 40. Management sets the observed day for day workers when a holiday falls on a weekend.', 'Art. XIV, Sec. 1 and 2, p. 29 and 30'],['Working a holiday', 'You get the 8 hours whether or not you were scheduled. If you work, you also get your pay for the hours worked. That is how the mill pays it. The written text describes the 8 hours for qualified employees who do not work.', 'Art. XIV, Sec. 2, p. 30'],['Who gets holiday pay', 'You need 45 days of continuous employment, and you must work your last scheduled day before the holiday, your first scheduled day after it, and the holiday itself if you agreed to or were required to. Excused reasons include a regular day off, vacation, and proven sickness of you or your immediate family. A Crew 5 personal day is not excused: using one on any of those days forfeits the holiday pay. The app does not check this.', 'Art. XIV, Sec. 2, p. 29 and 30; Clearwater MOU, p. 6'], ['Vacation', '2% of last year’s gross for each week, and no less than 43 hours’ pay if you worked over 1,350 hours. For 12-hour workers a week is 48 hours off, or 4 single days, so one day pays one-fourth of a week. For day workers the app uses one-fifth. The contract does not give that amount, so day workers should check it against their stub.', 'Art. XIII, Sec. 5 and 6, p. 28 and 29'], ['Union dues', 'USW dues are 1.45% of total earnings plus 2 cents an hour. In a month they cannot be more than 2.8 times your average hourly earnings plus the 2 cents, or less than $5. The app uses the amount on your stub or the one you type. With neither, it estimates 1.45% of gross plus 2 cents an hour on each check, without the monthly limits. Payroll may split dues between checks differently, so a difference in dues does not mean your check is wrong.', 'USW Constitution (2022), Art. XIV, Sec. 3, 16 and 17. The contract, Art. VI, p. 8, calls for monthly dues'], ['Shift differential', 'Day workers only: $0.25 from 3:30 to 11 p.m. and $0.40 from 11 p.m. to 7 a.m.', 'Art. XVI, Sec. 3, p. 31'], ['Bereavement and jury duty', 'Straight time for scheduled days lost. Jury duty pays the difference.', 'Art. XII, Sec. 3 and 4']];
+    const G = [['Overtime', ['Weekly overtime', 'Daily overtime', 'What counts toward 40', 'No doubling up', 'Over 16 hours', 'Quick change', 'Not in the contract']], ['Holidays', ['Holidays', 'Working a holiday', 'Who gets holiday pay']], ['Vacation, bereavement and jury duty', ['Vacation', 'Bereavement and jury duty']], ['Call-ins and being sent home', ['Call-in', 'Wire or clothing call-in', 'Sent home']], ['Hours and rate', ['Two-week check', 'Monday morning hours (AUGWWR)', 'Clock punches', 'Position', 'Shift differential']], ['Union dues', ['Union dues']], ['If your check is short', ['If your check is short']]];
+    const box = (t, b) => `<details class="rule"><summary>${t}</summary><div>${b}</div></details>`;
+    return `<div class="w"><section><h2>Pay rules</h2><p>From the 2023 to 2027 agreement, which Clearwater adopted effective May 1, 2024, and the Clearwater Memorandum of Understanding (MOU). The signed contract controls if anything here differs. <a href="https://uswlocals.org/local-983-augusta-ga/union-contract" style="color:inherit">Read the full contract</a></p>${G.map(([t, L]) => box(t, L.map(n => { const [a, b, c] = R.find(x => x[0] === n); return `${L.length > 1 ? `<h3>${a}</h3>` : ''}<p>${b}</p><p class="soft">${c}</p>`; }).join(''))).join('')}${box('Taxes', `<p>Federal withholding uses the IRS Publication 15-T percentage method for 2026 and 2027, on 26 checks a year. Georgia uses 4.99%, the rate in effect for 2026; the state had not published 2027 figures when this was built. The Social Security yearly cap is not applied.</p>`)}${box('What the app does not decide', `<p>It does not check holiday eligibility, whether a call-in had 16 hours’ notice, or whether a schedule change was a quick change. Read the article before you file on a difference.</p>`)}${box('Your privacy', `<p>You do not need an account. What you enter stays in this browser on this device. Officers and others who use this page cannot see it. Clearing your browser data erases it, and a phone may clear it if you do not open the app for a while.</p><p>Your phone or computer reads the stub photo itself. The photo is not sent anywhere or saved. The app keeps only the numbers you apply.</p>`)}</section></div>`;
+  }
+};
+
+function render() {
+  if (!ready) return;
+  try { if (!docs[who]) who = localStorage.getItem(LS + '-who') || ''; } catch {}
+  if (!docs[who]) who = people()[0]?.[0] || '';
+  if (!who) { newPerson('Me'); edits--; }
+  try { localStorage.setItem(LS + '-who', who); } catch {}
+  $('#who').innerHTML = people().map(([id, p]) => `<option value="${id}"${id === who ? ' selected' : ''}>${esc(p.name || 'No name')}</option>`).join('') + '<option value="+">Add a person</option>';
+  $('#who').hidden = people().length < 2;
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#main').innerHTML = V[view]() + (note ? `<div class="w"><p class="soft">${esc(note)}</p></div>` : '');
+}
+const refresh = () => { $('#band').innerHTML = bandHTML(); $('#math').innerHTML = mathHTML(); $('#net').innerHTML = netHTML(); $('#out').innerHTML = outHTML(); $('#diff').innerHTML = diffHTML(); };
+
+// Stub upload: pick a photo, cover personal details, read it on the device, check the numbers, apply.
+let up = null;
+const inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const PII = 'name, home address, Social Security number, employee number and bank details';
+const isoOk = x => /^\d{4}-\d\d-\d\d$/.test(x || '') && !isNaN(Pay.day(x)) && Pay.iso(Pay.day(x)) === x;
+const n0 = x => typeof x === 'number' && isFinite(x) ? Math.abs(x) : typeof x === 'string' && /\d/.test(x) ? Math.abs(Pay.num(x.replace(/[$,\s()]/g, ''))) : '';
+
+function drawUp(msg = '') {
+  const D = $('#dlg'), err = `<p id="uerr" class="bad" role="alert">${esc(msg)}</p>`;
+  if (up.step === 'pick') D.innerHTML = `<h2>Upload a stub</h2><p class="warn"><b>First, crop out your ${PII}.</b> You can black out anything you missed on the next screen.</p><label class="c"><input type="checkbox" id="u-ok">I cropped or will cover my personal details</label><label id="u-pick" hidden>Photo or screenshot, up to 3. Get close so the print is sharp.<input id="u-file" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>${err}<div class="acts"><button data-a="cancel">Cancel</button></div>`;
+  if (up.step === 'cover') {
+    D.innerHTML = `<h2>Cover anything personal</h2><p>Look for your ${PII}. Tap Cover, then drag a box over it.</p><div class="acts" style="margin:0 0 12px"><button data-a="cover" aria-pressed="false">Cover</button><button data-a="uncover">Undo box</button></div><div id="u-pics"></div><p class="soft">Your phone reads the photo itself. It is not sent anywhere or kept.</p>${err}<div class="acts"><button class="go" data-a="read">Read my stub</button><button data-a="restart">Pick another photo</button><button data-a="cancel">Cancel</button></div>`;
+    up.pics.forEach(p => $('#u-pics').append(p.c));
+  }
+  if (up.step === 'reading') D.innerHTML = '<h2>Reading your stub</h2><p role="status">This can take up to a minute.</p><div class="acts"><button data-a="cancel">Stop</button></div>';
+  if (up.step === 'check') {
+    const d = up.data, f = (k, l) => `<label>${l}<input id="u-${k}" data-u="${k}" inputmode="decimal" value="${esc(d[k])}"></label>`;
+    D.innerHTML = `<h2>Check what was read</h2><p>Compare these with your stub and fix anything that is wrong.</p><div id="u-warn">${upWarn()}</div>
+    <div class="f"><label>First day of the pay period<input id="u-week" data-u="week" type="date" value="${esc(d.week)}"></label><label>Payday<input id="u-payday" data-u="payday" type="date" value="${esc(d.payday)}"></label></div>
+    <div class="two">${f('gross', 'Gross pay, $')}${f('net', 'Take-home, $')}${f('reg', 'Straight-time hours')}${f('ot', 'Overtime hours')}</div>
+    ${fold('urest', 'Rates, pay lines, taxes and deductions', `<div class="two">${f('rate', 'Base rate, $')}${f('wwr', 'AUGWWR rate, $')}</div>${d.lines.length ? '<h3>Pay lines</h3>' + stubLines(d.lines) : ''}<h3>Taxes</h3><div class="f">${f('fed', 'Federal')}${f('ss', 'Social Security')}${f('med', 'Medicare')}${f('st', 'State')}</div>
+    <h3>Deductions</h3>${d.ded.length ? d.ded.map((x, i) => `<div class="ded" style="grid-template-columns:1fr 1fr"><input id="u-dn-${i}" data-ud="${i}" data-uk="name" aria-label="Name" value="${esc(x.name)}"><input id="u-da-${i}" data-ud="${i}" data-uk="amt" aria-label="Amount" inputmode="decimal" value="${esc(x.amt)}"><select id="u-dk-${i}" data-ud="${i}" data-uk="kind" aria-label="Kind">${KINDS.map(([a, b]) => `<option value="${a}"${x.kind === a ? ' selected' : ''}>${b}</option>`).join('')}</select><button data-a="updel" data-i="${i}">Remove</button></div>`).join('') + `<label class="c"><input type="checkbox" id="u-keep" data-u="keep"${d.keep ? ' checked' : ''}>Use these deductions for future checks</label>` : '<p>None found.</p>'}`, !!upWarn())}
+    ${d.filing ? `<label class="c"><input type="checkbox" id="u-useFiling" data-u="useFiling"${d.useFiling ? ' checked' : ''}>Set W-4 status to ${{ s: 'single or married separately', m: 'married jointly', h: 'head of household' }[d.filing]}</label>` : ''}
+    ${n0(d.fed) === 0 ? `<label class="c"><input type="checkbox" id="u-noFed" data-u="noFed"${d.noFed ? ' checked' : ''}>No federal tax came out. Expect none on future checks too (a bigger check can still owe some)</label>` : ''}${credits(d) ? `<label class="c"><input type="checkbox" id="u-useW3" data-u="useW3"${d.useW3 ? ' checked' : ''}>Set W-4 Step 3 credits to $${credits(d).toLocaleString('en-US')}, which matches the federal tax on this stub</label>` : ''}
+    ${err}<div class="acts"><button class="go" data-a="applystub">Apply to my week</button><button data-a="restart">Start over</button><button data-a="cancel">Cancel</button></div>`;
+  }
+}
+// Arithmetic checks that catch a misread number.
+function upWarn() {
+  const d = up.data, out = [], g = Pay.num(d.gross), sum = L => Pay.cents(L.reduce((a, x) => a + Pay.num(x), 0));
+  if (d.span && (d.span < 13 || d.span > 15)) out.push('This stub looks like it covers ' + d.span + ' days. The app checks two weeks at a time, so the comparison will be off.');
+  if (!isoOk(d.week)) out.push('No pay period was found. Pick the first day of the pay period.');
+  if (g && d.lines.length && Math.abs(sum(d.lines.map(x => x.amt)) - g) > .02) out.push('The pay lines add up to ' + money(sum(d.lines.map(x => x.amt))) + ', not the gross pay. A number may be misread or cut off.');
+  const o = sum([d.fed, d.ss, d.med, d.st, ...d.ded.map(x => x.amt)]);
+  if (g && Pay.num(d.net) && Math.abs(g - o - Pay.num(d.net)) > .02) out.push('Gross pay less taxes and deductions is ' + money(g - o) + ', not the take-home. Something may be misread or missing.');
+  const pre = sum(d.ded.filter(x => x.kind === 'pre').map(x => x.amt)), ss = Pay.num(d.ss);
+  if (g && ss && Math.abs((g - pre) * .062 - ss) > .03) out.push('Social Security is usually 6.2% of gross pay less before-tax insurance, and this does not match. Check the insurance amounts and which deductions are marked before tax.');
+  return out.map(x => `<p class="warn">${esc(x)}</p>`).join('');
+}
+// The W-4 Step 3 credits that would explain the federal tax on this stub, if a round number fits to the penny.
+function credits(d) {
+  const g = Pay.num(d.gross), fed = Pay.num(d.fed), p = { ...docs[who], ...(d.filing && d.useFiling ? { filing: d.filing } : {}), w3: 0 }, k = x => d.ded.filter(y => y.kind === x).reduce((a, y) => a + Pay.num(y.amt), 0);
+  if (!g || !fed || !isoOk(d.payday) || (d.span && (d.span < 13 || d.span > 15))) return 0;
+  const inc = g - k('pre') - k('k'), yr = +d.payday.slice(0, 4), c = Math.round((Pay.federal(p, inc, yr, 26) - fed) * 26 / 100) * 100;
+  return c > 0 && Math.abs(Pay.federal({ ...p, w3: c }, inc, yr, 26) - fed) < .03 ? c : 0;
+}
+function fromStub(j) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw { code: 'invalid_json' };
+  const arr = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object').slice(0, 40) : [], str = x => String(x ?? '').slice(0, 60), sgn = x => { const v = n0(x); return v !== '' && Pay.num(String(x).replace(/[$,\s]/g, '')) < 0 ? -v : v; };
+  const lines = arr(j.earnings).map(x => ({ name: str(x.name), hours: sgn(x.hours), rate: n0(x.rate), amt: sgn(x.amount) })), t = j.taxes || {}, w = lines.find(x => /WWR/i.test(x.name));
+  const a = isoOk(j.periodStart) && j.periodStart, b = isoOk(j.periodEnd) && j.periodEnd, pay = isoOk(j.payday) ? j.payday : '';
+  return { week: a ? Pay.monday(Pay.add(a, 3)) : b ? Pay.add(Pay.monday(Pay.add(b, -3)), -7) : '', span: a && b ? Math.round((Pay.day(b) - Pay.day(a)) / 864e5) + 1 : a && pay && Math.abs(Pay.day(pay) - Pay.day(a) - 18 * 864e5) < 4 * 864e5 ? 14 : 0, payday: pay, rate: n0(j.baseRate), reg: n0(j.straightHours), ot: n0(j.overtimeHours), gross: n0(j.gross), net: n0(j.net), wwr: w ? w.rate || (w.hours && w.amt ? Pay.cents(w.amt / w.hours) : '') : '', lines,
+    fed: n0(t.federal), ss: n0(t.socialSecurity), med: n0(t.medicare), st: n0(t.state), ded: [...arr(j.deductions), ...lines.filter(x => IMP.test(x.name) && x.amt).map(x => ({ name: 'GL50', amount: x.amt, kind: 'imp' }))].map(x => ({ name: str(nice(x.name)), amt: n0(x.amount), kind: ['pre', 'k', 'post', 'imp'].includes(x.kind) ? x.kind : 'post' })).filter(x => x.amt), keep: true, filing: ['s', 'm', 'h'].includes(j.filing) ? j.filing : '', useFiling: true, noFed: n0(t.federal) === 0 && !Pay.num(docs[who]?.w3), useW3: true };
+}
+async function loadPic(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try { img.src = url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+  const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), base = document.createElement('canvas'), c = document.createElement('canvas');
+  base.width = c.width = Math.round(img.naturalWidth * k); base.height = c.height = Math.round(img.naturalHeight * k);
+  base.getContext('2d').drawImage(img, 0, 0, base.width, base.height);
+  const p = { base, c, boxes: [] }, xy = e => { const q = c.getBoundingClientRect(); return [(e.clientX - q.left) * c.width / q.width, (e.clientY - q.top) * c.height / q.height]; };
+  let cur = null;
+  c.onpointerdown = e => { if (!up?.cover) return; e.preventDefault(); c.setPointerCapture(e.pointerId); const [x, y] = xy(e); cur = [x, y, x, y]; };
+  c.onpointermove = e => { if (!cur) return; [cur[2], cur[3]] = xy(e); paint(p, cur); };
+  c.onpointerup = c.onpointercancel = () => { if (cur && Math.abs(cur[2] - cur[0]) > 4 && Math.abs(cur[3] - cur[1]) > 4) { p.boxes.push(cur); up?.order.push(p); } cur = null; paint(p); };
+  paint(p); return p;
+}
+function paint(p, cur) { const g = p.c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, p.c.width, p.c.height); g.drawImage(p.base, 0, 0); g.fillStyle = '#000'; for (const [a, b, c, d] of cur ? [...p.boxes, cur] : p.boxes) g.fillRect(Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)); }
+const SAY = { reader_missing: 'The reader did not load. Check your connection and try again, or type the numbers in.', too_slow: 'This took too long. Crop to just the numbers and try again, or type them in.', image_rejected: 'That photo could not be read. Try a clearer photo or a screenshot.', invalid_json: 'The numbers could not be read. Try a clearer, closer photo.' };
+
+function openDraft(e) { up = null; draft = e; drawDraft(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function drawDraft() {
+  const e = draft, work = Pay.isWork(e), f = (k, l, t = 'inputmode="decimal"') => `<label>${l}<input id="e-${k}" data-e="${k}" ${t} value="${esc(e[k])}"></label>`, c = (k, l, on = e[k]) => `<label class="c"><input type="checkbox" id="e-${k}" data-e="${k}"${on ? ' checked' : ''}>${l}</label>`;
+  const pre = person().kind === 'day' ? [['Day, 7 to 3:30', '07:00', '15:30', 30]] : [['Tour 1, 6 a.m.', '06:00', '18:00', 0], ['Tour 2, 6 p.m.', '18:00', '06:00', 0]];
+  $('#dlg').innerHTML = `<h2>${e.id ? dt(e.date, { weekday: 'long', month: 'short', day: 'numeric' }) : 'Add to your check'}</h2><div class="f"><label>What is it<select id="e-type" data-e="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${k === e.type ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>Day it started<select id="e-date" data-e="date">${e.date ? '' : '<option value="">Pick a day</option>'}${[...new Set([...(e.date ? [e.date] : []), ...Array.from({ length: 14 }, (_, i) => Pay.add(perStart(), i))])].sort().map(x => `<option value="${x}"${x === e.date ? ' selected' : ''}>${dt(x, { weekday: 'short', month: 'short', day: 'numeric' })}</option>`).join('')}</select></label></div>
+  ${work ? `${e.type === 'shift' ? `<div class="acts" style="margin:0 0 12px">${pre.map(x => `<button data-a="preset" data-s="${x[1]}" data-n="${x[2]}" data-l="${x[3]}">${x[0]}</button>`).join('')}</div>` : ''}<div class="f">${f('start', 'Clocked in', 'type="time"')}${f('end', 'Clocked out', 'type="time"')}${person().kind === 'day' ? f('lunch', 'Unpaid lunch, minutes') : ''}</div>${fold('emore', 'Different job, quick change or sent home', `<div class="f">${jobPick('e-job', 'data-e="job"', e.job || '', e.date || week, jobFor(week) ? 'Same as the week: ' + jobName(jobFor(week)) : 'Same as the week', 'Job that day')}${e.rate || !docs[who].job ? f('rate', 'Or type a higher rate, $') : ''}${e.type === 'shift' ? f('qc', 'Quick change hours owed') : ''}${person().kind === 'day' ? '' : f('lunch', 'Unpaid lunch, minutes')}</div>${c('kept', 'The Company moved me to a lower job, so I keep my own rate')}${e.type === 'shift' ? c('sent', 'Reported as scheduled, then sent home') : ''}`, !!(e.job || e.rate || Pay.num(e.qc) || e.kept || e.sent))}` : ''}
+  ${e.type === 'holiday' ? '<p>Pays 8 hours at your base rate. Delete it if it does not apply to you.</p>' + c('sched', 'I was scheduled to work that day', e.sched !== false) : ''}${e.type === 'vacation' ? '<p>Adds one week of vacation pay.</p>' : ''}${e.type === 'vacday' ? '<p>Adds one day of vacation pay. If you were scheduled that day, change the shift itself to this so its hours come off.</p>' : ''}${e.type === 'funeral' || e.type === 'jury' ? `<div class="f">${f('hours', 'Scheduled hours lost')}${e.type === 'jury' ? f('amt', 'What the court paid, $') : ''}</div>` : ''}${e.type === 'other' ? `<div class="f">${f('note', 'What it is', '')}${f('amt', 'Amount, $')}</div>` : ''}
+  <p id="err" class="bad" role="alert"></p><div class="acts"><button class="go" data-a="save">Save</button><button data-a="cancel">Cancel</button>${e.id ? '<button class="bare" data-a="del">Delete</button>' : ''}</div>`;
+}
+let goOuts = false;
+const toOuts = () => { goOuts = false; const f = $('#f-amts'); if (!f) return; f.open = true; f.scrollIntoView({ block: 'start' }); $('#o-0').focus({ preventScroll: true }); };
+const setWeek = (w, entries) => put(wid(w), { ...wk(w), entries });
+const keep = (w, msg) => { const old = docs[wid(w)] ? JSON.parse(JSON.stringify(docs[wid(w)])) : null, id = wid(w); toast(msg, () => { old ? put(id, old) : drop(id); render(); }); };
+
+const A = {
+  prev() { week = Pay.add(perStart(), -14); render(); }, next() { week = Pay.add(perStart(), 14); render(); },
+  pickwk(b) { week = b.dataset.w; render(); $('[data-a=pickwk][aria-pressed=true]').focus(); }, todeds() { shown.add('amts'); if (view === 'week') toOuts(); else { goOuts = true; location.hash = 'week'; } }, addp() { newPerson('New person'); shown.add('more'); render(); scrollTo(0, 0); },
+  tosetup() { location.hash = 'setup'; }, toweek() { location.hash = 'week'; }, open(b) { week = b.dataset.w; location.hash = 'week'; },
+  add() { openDraft(usual('')); }, edit(b) { const e = wk().entries.find(x => x.id === b.dataset.id); if (e) openDraft({ ...e, from: week }); },
+  cancel() { $('#dlg').close(); },
+  upload() { draft = null; up = { step: 'pick', pics: [], order: [] }; drawUp(); $('#dlg').showModal(); },
+  restart() { up = { step: 'pick', pics: [], order: [] }; drawUp(); },
+  cover(b) { up.cover = !up.cover; b.setAttribute('aria-pressed', up.cover); b.textContent = up.cover ? 'Done covering' : 'Cover'; $('#u-pics').classList.toggle('on', up.cover); },
+  uncover() { const p = up.order.pop(); if (p) { p.boxes.pop(); paint(p); } },
+  async read() {
+    const me = up; me.cover = false; me.step = 'reading'; me.ctl = new AbortController(); drawUp();
+    try {
+      const late = new Promise((ok, no) => { me.timer = setTimeout(() => no({ code: 'too_slow' }), 150000); me.ctl.signal.addEventListener('abort', () => no({ code: 'cancelled' })); });
+      const j = await Promise.race([StubRead.read(me.pics.map(p => p.c)), late]);
+      if (up !== me) return;
+      const got = fromStub(j);
+      if (!got.gross && !got.net && !got.lines.length) throw { code: 'invalid_json' };
+      me.data = got; me.pics = []; me.order = []; me.step = 'check';
+      drawUp(); $('#dlg').scrollTop = 0;
+    } catch (e) {
+      if (e?.code === 'too_slow' || e?.code === 'cancelled') StubRead.stop();
+      if (up !== me || e?.code === 'cancelled') return;
+      me.step = me.pics.length ? 'cover' : 'pick'; drawUp(SAY[e?.code] || 'Something went wrong while reading. Try again.');
+    } finally { clearTimeout(me.timer); }
+  },
+  updel(b) { up.data.ded.splice(+b.dataset.i, 1); drawUp(); },
+  applystub() {
+    const d = up.data; if (!isoOk(d.week)) { $('#uerr').textContent = 'Pick the first day of the pay period.'; return; }
+    const first = Pay.monday(d.week), me = who, before = docs[me];
+    // A stub that prints a two-week period settles which weeks go together.
+    if (d.span >= 13 && d.span <= 15) put(me, { ...before, per: first });
+    const w = stubWk(first), id = wid(w), oldW = docs[id], oldP = docs[me], stub = { ...wk(w).stub }, clean = x => String(x).replace(/[$,\s]/g, '');
+    for (const k of ['rate', 'reg', 'ot', 'wwr', 'gross', 'net', 'fed', 'ss', 'med', 'st']) if (d[k] !== '') stub[k] = clean(d[k]);
+    if (isoOk(d.payday)) stub.payday = d.payday; if (d.lines.length) stub.lines = d.lines;
+    const ded = d.ded.map(x => ({ name: x.name, kind: x.kind, amt: clean(x.amt), unit: '$', freq: 'every' }));
+    put(id, { ...wk(w), stub, ...(ded.length ? { ded } : {}) });
+    const p = { ...oldP }, g = Pay.num(d.gross);
+    if (ded.length && d.keep) {
+      p.ded = forFuture(ded, g, oldP.ded);
+    }
+    if (d.filing && d.useFiling) p.filing = d.filing; if (n0(d.fed) === 0) p.fedNone = !!d.noFed; else if (Pay.num(d.fed)) { p.fedNone = false; if (d.useW3 && credits(d)) p.w3 = String(credits(d)); }
+    if (!jobFor(w) && !Pay.num(p.rate) && Pay.num(d.rate)) p.rate = clean(d.rate);
+    if (JSON.stringify(p) !== JSON.stringify(oldP)) put(me, p);
+    if (!perWeeks().includes(first)) week = first; up = null; $('#dlg').close(); render();
+    toast('Stub applied to ' + span(perStart(first)) + '.', () => { oldW ? put(id, oldW) : drop(id); put(me, before); render(); });
+  },
+  nostub() { const x = stubWk(); keep(x, 'Stub cleared.'); const { ded, ...w } = wk(x); put(wid(x), { ...w, stub: {} }); render(); }, preset(b) { Object.assign(draft, { start: b.dataset.s, end: b.dataset.n, lunch: +b.dataset.l }); drawDraft(); },
+  save() {
+    const { from, ...e } = draft, bad = !e.date ? 'Pick a day.' : Pay.isWork(e) && (!e.start || !e.end) ? 'Enter both clock times.' : Pay.isWork(e) && e.start === e.end ? 'The clock times are the same.' : e.type === 'other' && !Pay.num(e.amt) ? 'Enter an amount.' : (e.type === 'funeral' || e.type === 'jury') && !Pay.num(e.hours) ? 'Enter the hours lost.' : '';
+    if (bad) { $('#err').textContent = bad; return; }
+    const to = weekOf(e); if (!e.id) e.id = uid();
+    if (from && from !== to) setWeek(from, wk(from).entries.filter(x => x.id !== e.id));
+    setWeek(to, [...wk(to).entries.filter(x => x.id !== e.id), e]);
+    if (to !== week) { week = to; toast('Saved in the pay week of ' + short(to) + '.'); }
+    $('#dlg').close(); render();
+  },
+  del() { keep(draft.from, 'Entry deleted.'); setWeek(draft.from, wk(draft.from).entries.filter(x => x.id !== draft.id)); $('#dlg').close(); render(); },
+  fill() { keep(week, 'Week filled.'); const have = new Set(wk().entries.map(e => e.date)); setWeek(week, [...wk().entries, ...[0, 1, 2, 3, 4].map(n => Pay.add(week, n)).filter(d => !have.has(d)).map(d => ({ ...usual(d), id: uid() }))]); render(); },
+  copywk() { const L = wk(Pay.add(week, -7)).entries.filter(e => e.type === 'shift'), have = new Set(wk().entries.map(e => e.date)); if (!L.length) return toast('Last week has no shifts to copy.'); keep(week, 'Shifts copied.'); setWeek(week, [...wk().entries, ...L.map(e => ({ type: 'shift', id: uid(), date: Pay.add(e.date, 7), start: e.start, end: e.end, lunch: e.lunch })).filter(e => !have.has(e.date))]); render(); },
+  clear() { keep(week, 'Week cleared.'); setWeek(week, []); render(); },
+  mkdef() { setDefault({ crew: crewFor(week), job: jobFor(week) }); render(); toast('Saved as your default. Weeks already entered stay the same.'); },
+  reset() { keep(week, 'Crew schedule put back.'); setWeek(week, crewWeek(week)); render(); },
+  undo() { undoFn?.(); $('#toast').hidden = true; },
+  ded() { setDed([...dedNow(), { name: '', kind: 'post', amt: '', unit: '$', freq: 'every' }]); render(); $(`#d-${dedNow().length - 1}-name`).focus(); },
+  delded(b) { setDed(dedNow().filter((_, i) => i !== +b.dataset.i)); render(); $('[data-a=ded]').focus(); },
+  future() { const old = docs[who], me = who; put(me, { ...old, ded: forFuture(ownDed(), Pay.num(stubOf().gross), old.ded) }); toast('Saved for future checks.', () => { put(me, old); render(); }); },
+  delp() { const ids = Object.keys(docs).filter(i => i === who || docs[i].pid === who), old = ids.map(i => [i, docs[i]]), id = who; ids.forEach(drop); who = ''; render(); toast('Removed, with all saved weeks.', () => { old.forEach(([i, d]) => put(i, d)); who = id; render(); }); },
+  async copy(b) {
+    const r = result(week), s = stubOf(), t = [(docs[who].name || '') + ', check for ' + span(perStart()) + ', ' + perStart().slice(0, 4), ...perWeeks().flatMap(x => wk(x).entries).map(e => short(e.date) + ': ' + TYPES[e.type] + ', ' + say(e)), '', ...r.lines.map(l => l.label + ': ' + l.how + ' = ' + money(l.amt) + (l.cite ? ' (' + l.cite + ')' : '')), 'Gross should be: ' + money(r.gross), ...compare().low.map(x => hrs(x.h) + ' paid at ' + money(x.r) + ', job rate ' + money(x.want) + ', short ' + money(x.off)), s.wwr && r.wwr ? 'AUGWWR: ' + hrs(r.wwr) + ' paid at ' + money(Pay.num(s.wwr)) + ', job rate ' + money(r.wwrRate) + ', short ' + money(compare().wwr) : '', s.gross ? 'Stub gross: ' + money(Pay.num(s.gross)) + (compare().odd.length ? ', with adjustments of ' + money(compare().odd.reduce((a, x) => a + Pay.num(x.amt), 0)) : '') : '', 'Estimate from the contract and the hours entered, not a payroll record.'].join('\n');
+    try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('Copying is blocked here.'); }
+  }
+};
+addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) { ev.preventDefault(); A[b.dataset.a](b); } });
+addEventListener('input', ev => {
+  const t = ev.target, d = t.dataset;
+  if (d.stub) { const x = stubWk(); put(wid(x), { ...wk(x), stub: { ...wk(x).stub, [d.stub]: t.value.replace(/[$,\s]/g, '') } }); refresh(); }
+  if (d.slot) {
+    const n = +d.slot, L = [...dedNow()], i = slotAt(L)[n], amt = t.value.replace(/[^\d.]/g, '');
+    if (i < 0) { if (amt) L.push({ name: SLOTS[n][0], kind: SLOTS[n][1], amt, unit: n === 4 ? $('#o-4u').value : '$', freq: 'every' }); }
+    else L[i] = { ...L[i], amt };
+    setDed(L); refresh();
+  }
+  if (d.k === 'amt') { setDed(dedNow().map((x, i) => i === +d.d ? { ...x, amt: t.value.replace(/[^\d.]/g, '') } : x)); refresh(); }
+  if (up?.data && d.u) { up.data[d.u] = t.type === 'checkbox' ? t.checked : t.value; $('#u-warn').innerHTML = upWarn(); }
+  if (up?.data && d.ud) { up.data.ded[+d.ud][d.uk] = t.value; $('#u-warn').innerHTML = upWarn(); }
+  if (t.id === 'u-ok') $('#u-pick').hidden = !t.checked;
+  if (d.e) draft[d.e] = t.type === 'checkbox' ? t.checked : t.value;
+});
+addEventListener('change', async ev => {
+  const t = ev.target, d = t.dataset;
+  if (t.id === 'u-file') {
+    const me = up, files = [...t.files].slice(0, up.max || 3); if (!files.length) return;
+    try { me.pics = await Promise.all(files.map(loadPic)); if (up !== me) return; me.step = 'cover'; drawUp(); } catch { if (up === me) drawUp('That file could not be opened. Use a photo or a screenshot.'); }
+    return;
+  }
+  if (t.id === 'who') { if (t.value === '+') { newPerson('New person'); location.hash === '#setup' ? render() : location.hash = 'setup'; } else { who = t.value; render(); } return; }
+  if ('dept' in d) {
+    const j = document.getElementById(d.dept); j.innerHTML = jobOpts(t.value, d.on, d.date); j.closest('label').hidden = !t.value;
+    if (d.dept === 'e-job') draft.job = t.value ? j.value : '';
+    if (d.dept === 'p-job' && !t.value && docs[who].job) { setDefault({ job: '' }); render(); }
+    if (t.value) j.focus();
+    return;
+  }
+  if ((d.wk === 'job' || d.p === 'job') && !t.value) return;
+  if (d.wk) {
+    if (!rateNow()) { if (d.wk === 'crew') put(who, { ...docs[who], kind: t.value === 'day' ? 'day' : 'tour' }); if (t.value !== 'day') setDefault({ [d.wk]: t.value }); if (d.wk === 'job' && t.value.includes('/Stores')) put(who, { ...docs[who], kind: 'day' }); }
+    else if (d.wk === 'crew') { if (docs[wid()]?.entries.length) keep(week, 'Week filled from Crew ' + t.value + '.'); put(wid(), { ...wk(), crew: t.value, entries: crewWeek(week, t.value) }); }
+    else put(wid(), { ...wk(), job: t.value });
+    render(); document.getElementById(t.id)?.focus(); return;
+  }
+  if (d.e === 'type') { if ((t.value === 'callin' || t.value === 'wire')) draft.lunch = 0; drawDraft(); $('#e-type').focus(); }
+  const v = t.type === 'checkbox' ? t.checked : /rate|amt|gross|holx|^w[34]|gadep/i.test(d.p || d.k || '') ? t.value.replace(/[$,\s]/g, '') : t.value;
+  if (d.p === 'crew' || d.p === 'job') { setDefault({ [d.p]: v }); if (v.includes('/Stores')) put(who, { ...docs[who], kind: 'day' }); render(); document.getElementById(t.id).focus(); return; }
+  if (d.p) { put(who, { ...docs[who], [d.p]: v }); if (d.p === 'per') { render(); $('#p-per').focus(); } if (['job', 'name', 'crew', 'kind'].includes(d.p)) { const id = t.id; render(); if (d.p !== 'name') document.getElementById(id).focus(); } }
+  if (d.slotu) { const L = dedNow(), i = slotAt(L)[+d.slotu]; if (i >= 0) { setDed(L.map((x, n) => n === i ? { ...x, unit: v } : x)); refresh(); } }
+  if (d.k && d.k !== 'amt') { const was = slotAt(dedNow()).join(); setDed(dedNow().map((x, i) => i === +d.d ? { ...x, [d.k]: v } : x)); slotAt(dedNow()).join() === was ? refresh() : render(); }
+  if (d.p && view === 'week' && $('#out')) refresh();
+});
+$('#dlg').addEventListener('close', () => { up?.ctl?.abort(); up = null; });
+const route = () => { view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'week'; render(); scrollTo(0, 0); if (goOuts) toOuts(); };
+addEventListener('hashchange', route);
+addEventListener('toggle', e => { const id = e.target.id; if (id?.startsWith('f-')) shown[e.target.open ? 'add' : 'delete'](id.slice(2)); }, true);
+
+async function boot(saved) {
+  if (saved?.who) { who = saved.who; week = saved.week; }
+  view = V[location.hash.slice(1)] ? location.hash.slice(1) : 'week';
+  const start = msg => { if (ready) return; ready = true; note = msg || ''; render(); if (saved?.draft && docs[who]) openDraft(saved.draft); if (saved?.stub && docs[who]) { up = { step: 'check', pics: [], order: [], data: saved.stub }; drawUp(); $('#dlg').showModal(); } };
+  const SAVED = 'Saved only on this device. Clearing your browser data erases it.', used = () => Object.values(docs).some(d => d.t === 'w' || d.job || d.rate || d.crew);
+  loadLocal();
+  if (used()) return start(SAVED);
+  start(SAVED);
+}
+boot({});
+// Work with no internet, and ask the browser to keep the entries.
+navigator.storage?.persist?.().catch(() => {});
+navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { if (!navigator.connection?.saveData) setTimeout(() => r.active?.postMessage('save-reader'), 4000); }).catch(() => {});
+}
+</script></body></html>
