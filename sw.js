@@ -1,7 +1,7 @@
 // Keeps the app working with no internet. The page is fetched fresh when there is a connection;
 // everything else comes from the copy saved on the device, which is replaced when VERSION changes.
-const VERSION = '5ce6f03f2f', READER = '983-pay-reader-6990b6a58c', SHELL = '983-pay-' + VERSION;
-const FILES = ["./", "engine.js?v=5ce6f03f2f", "rates.js?v=5ce6f03f2f", "stubread.js?v=5ce6f03f2f", "logo.webp", "figtree.woff2", "manifest.webmanifest"], READER_FILES = ["reader/tesseract.min.js", "reader/worker.min.js", "reader/tesseract-core-simd-lstm.wasm.js", "reader/eng.txt"];
+const VERSION = '8c470d60a3', READER = '983-pay-reader-6990b6a58c', SHELL = '983-pay-' + VERSION;
+const FILES = ["./", "engine.js?v=8c470d60a3", "rates.js?v=8c470d60a3", "stubread.js?v=8c470d60a3", "logo.webp", "figtree.woff2", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"], READER_FILES = ["reader/tesseract.min.js", "reader/worker.min.js", "reader/tesseract-core-simd-lstm.wasm.js", "reader/eng.txt"];
 const here = f => new URL(f, self.registration.scope).href;
 
 addEventListener('install', e => {

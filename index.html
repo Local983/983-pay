@@ -5,6 +5,8 @@
 <meta name="description" content="Check your pay against the contract. USW Local 983.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="983 Pay">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f5f9"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12161f">
 <style>
@@ -73,8 +75,8 @@ dialog{border:0;border-radius:24px;padding:22px 18px;width:min(520px,calc(100vw 
 <main id="main"><div class="w"><section>Loading your saved hours…</section></div></main>
 <footer><div class="w"><p class="soft">Estimates only, not payroll records. If your check looks short, take your stub to your steward or an officer.</p><p class="soft"><a href="#rules">Pay rules and privacy</a></p></div></footer>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="stubread.js?v=5ce6f03f2f"></script>
-<script src="engine.js?v=5ce6f03f2f"></script><script src="rates.js?v=5ce6f03f2f"></script>
+<script src="stubread.js?v=8c470d60a3"></script>
+<script src="engine.js?v=8c470d60a3"></script><script src="rates.js?v=8c470d60a3"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
