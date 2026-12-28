@@ -75,8 +75,8 @@ dialog{border:0;border-radius:24px;padding:22px 18px;width:min(520px,calc(100vw 
 <main id="main"><div class="w"><section>Loading your saved hours…</section></div></main>
 <footer><div class="w"><p class="soft">Estimates only, not payroll records. If your check looks short, take your stub to your steward or an officer.</p><p class="soft"><a href="#rules">Pay rules and privacy</a></p></div></footer>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="stubread.js?v=8c470d60a3"></script>
-<script src="engine.js?v=8c470d60a3"></script><script src="rates.js?v=8c470d60a3"></script>
+<script src="stubread.js?v=2988b0537f"></script>
+<script src="engine.js?v=2988b0537f"></script><script src="rates.js?v=2988b0537f"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
@@ -101,8 +101,10 @@ const CYCLE = '2026-08-03', DAYS = '4444111333322211114442222333', NIGHTS = '133
 const crewOn = (crew, date) => { const i = (Math.round((Pay.day(date) - Pay.day(CYCLE)) / 864e5) % 28 + 28) % 28; return DAYS[i] === crew ? 'D' : NIGHTS[i] === crew ? 'N' : '.'; };
 // Saved defaults. hist keeps what the default was before a change, so past weeks do not move.
 const defFor = w => { const p = docs[who] || {}, h = p.hist || []; return h.length ? h.filter(x => x.from <= w).at(-1) || h[0] : { crew: p.crew || '', job: p.job || '' }; };
+// After a clear that keeps past checks, was holds the schedule, typed rate and pay settings those checks were figured with.
+const wasFor = w => defFor(w).was || {}, kindFor = (w = week) => wasFor(w).kind || docs[who]?.kind;
 const crewFor = w => docs[wid(w)]?.crew || defFor(w).crew || '';
-const myCrew = (w = week) => { const p = docs[who], c = crewFor(w); return p && p.kind !== 'day' && CREWS.includes(c) ? c : ''; };
+const myCrew = (w = week) => { const p = docs[who], c = crewFor(w); return p && kindFor(w) !== 'day' && CREWS.includes(c) ? c : ''; };
 function setDefault(next) {
   const p = docs[who], now = Pay.monday(today()), old = { crew: p.crew || '', job: p.job || '' }, d = { ...old, ...next };
   if (['crew', 'job'].every(k => d[k] === old[k])) return;
@@ -110,7 +112,7 @@ function setDefault(next) {
   if (old.crew || old.job) for (const [id, w] of Object.entries(docs)) if (w.t === 'w' && w.pid === who && w.entries.length) { const o = defFor(w.start), n = { ...w, crew: w.crew || o.crew, job: w.job || o.job }; if (n.crew !== w.crew || n.job !== w.job) put(id, n); }
   let hist = p.hist || [];
   if (['crew', 'job'].some(k => old[k] && d[k] !== old[k])) hist = [...(hist.length ? hist : [{ from: '', ...old }]).filter(x => x.from < now), { from: now, ...d }];
-  else hist = hist.map(x => ({ ...x, crew: x.crew || d.crew, job: x.job || d.job }));   // filling in a blank applies everywhere
+  else hist = hist.map(x => x.was ? x : { ...x, crew: x.crew || d.crew, job: x.job || d.job });   // filling in a blank applies everywhere
   put(who, { ...docs[who], ...d, hist });
 }
 // The 8 contract holidays (Art. XIV, Sec. 1). Day workers observe a Saturday one on Friday and a Sunday one on Monday.
@@ -122,13 +124,13 @@ function holidays(y, day) {
   // When Christmas Eve and Christmas land on the same observed day, the other moves to the workday before.
   return L.reverse().map(([d, n]) => { let o = obs(d); while (seen.has(o) || [0, 6].includes(Pay.day(o).getDay())) o = Pay.add(o, -1); seen.add(o); return [o, n]; }).reverse();
 }
-const holWeek = w => { const p = docs[who], end = Pay.add(w, 6), day = p?.kind === 'day', c = myCrew(w); return !p ? [] : [...new Set([+w.slice(0, 4), +end.slice(0, 4), +end.slice(0, 4) + 1])].flatMap(y => holidays(y, day)).filter(([d]) => d >= w && d <= end).map(([d, n]) => ({ id: 'h' + d, type: 'holiday', date: d, note: n, sched: day || (!!c && crewOn(c, d) !== '.') })); };
-const crewWeek = (w, b = myCrew(w)) => [...shifts(w, b), ...holWeek(w).map(e => ({ ...e, sched: docs[who].kind === 'day' || (!!b && crewOn(b, e.date) !== '.') }))];
+const holWeek = w => { const p = docs[who], end = Pay.add(w, 6), day = kindFor(w) === 'day', c = myCrew(w); return !p ? [] : [...new Set([+w.slice(0, 4), +end.slice(0, 4), +end.slice(0, 4) + 1])].flatMap(y => holidays(y, day)).filter(([d]) => d >= w && d <= end).map(([d, n]) => ({ id: 'h' + d, type: 'holiday', date: d, note: n, sched: day || (!!c && crewOn(c, d) !== '.') })); };
+const crewWeek = (w, b = myCrew(w)) => [...shifts(w, b), ...holWeek(w).map(e => ({ ...e, sched: kindFor(w) === 'day' || (!!b && crewOn(b, e.date) !== '.') }))];
 const shifts = (w, b) => { return b ? [0, 1, 2, 3, 4, 5, 6].map(n => Pay.add(w, n)).flatMap(d => { const c = crewOn(b, d); return c === '.' ? [] : [{ id: 's' + d, type: 'shift', date: d, start: c === 'D' ? '06:00' : '18:00', end: c === 'D' ? '18:00' : '06:00', lunch: 0 }]; }) : []; };
 const people = () => Object.entries(docs).filter(([, d]) => d.t === 'p').sort((a, b) => a[1].made - b[1].made);
 // The position picked for the week (Monday's) wins over the usual one in Settings.
 const jobFor = w => docs[wid(w)]?.job || defFor(w).job || '';
-const person = (w = week) => { const p = docs[who], job = p && jobFor(w); return p && job ? { ...p, rateOn: d => Rates.on(job, d) } : p || null; };
+const person = (w = week) => { const p = docs[who] && { ...docs[who], ...wasFor(w) }, job = p && jobFor(w); return p && job ? { ...p, rateOn: d => Rates.on(job, d) } : p || null; };
 const jobName = id => { const x = Rates.find(id); return x ? x.job : ''; };
 // Names payroll uses for the same jobs, where a time card and its rate confirm the match.
 const PAYROLL = { 'Paper Machine 1 & 3/4th hand Winder Asst tech': 'First Asst B', 'Paper Machine 1 & 3/Machine helper': 'Second Asst PM1' }, stubName = x => { const n = PAYROLL[x.dept + '/' + x.job]; return n ? ' (' + n + ' on stubs)' : ''; };
@@ -160,7 +162,8 @@ const duesEst = w => { const L = grossWeeks(w), sum = k => L.reduce((a, r) => a 
 const result = w => { const p = forCheck(w), est = duesOn(w) ? 0 : duesEst(w); return Pay.settle(est ? { ...p, ded: [...p.ded.filter(d => !SLOTS[3][2](d)), { name: 'Union dues, estimate', kind: 'post', amt: String(est), unit: '$', freq: 'every' }] } : p, grossWeeks(w), perStart(w)); };
 const rateNow = () => { const p = person(); return p ? (p.rateOn ? p.rateOn(week) : Pay.num(p.rate)) : 0; };
 const weekOf = e => Pay.monday(e.date);
-const newPerson = name => { const id = uid(); put(id, { t: 'p', made: Date.now(), name, kind: 'tour', rate: '', job: '', filing: 's', ga: 's', state: 'GA', ded: [], holx: '' }); who = id; return id; };
+const BLANK = { job: { kind: 'tour', rate: '', job: '', holx: '' }, tax: { filing: 's', ga: 's', state: 'GA' } };
+const newPerson = name => { const id = uid(); put(id, { t: 'p', made: Date.now(), name, ...BLANK.job, ...BLANK.tax, ded: [] }); who = id; return id; };
 const toast = (msg, undo) => { undoFn = undo; const t = $('#toast'); t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button data-a="undo">Undo</button>' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 7000); };
 
 const usual = date => person().kind === 'day' ? { type: 'shift', date, start: '07:00', end: '15:30', lunch: 30 } : { type: 'shift', date, start: '06:00', end: '18:00', lunch: 0 };
@@ -251,7 +254,7 @@ const V = {
     if (!rateNow()) return `${inApp ? '' : `<div class="w"><section style="margin-bottom:20px"><h2>Put it on your phone first</h2><p>${/iPhone|iPad/.test(navigator.userAgent) ? 'Tap the Share button in Safari, then Add to Home Screen.' : 'Open your browser menu, then tap Add to Home screen or Install.'} Then open 983 Pay from your home screen. What you enter here in the browser may not carry over.</p></section></div>`}<div class="band"><div class="w"><h2>See what your check should be</h2><p>Pick your crew and job. Your shifts fill in by themselves.</p><div class="f">${pickers(true, docs[who].crew || '', '', true)}</div><div class="acts"><button class="bare" data-a="tosetup">My job is not listed</button></div></div></div>`;
     const w = wk(), days = [0, 1, 2, 3, 4, 5, 6].map(n => Pay.add(week, n)), extra = w.entries.filter(e => e.date > days[6]).map(e => e.date);
     const st = stubOf(), typed = Object.entries(st).some(([k, v]) => k !== 'lines' && has(v)), jn = jobFor(week) ? jobName(jobFor(week)) : 'Typed rate', crew = crewFor(week);
-    return `<div class="band"><div class="w">${wkNav()}<div id="band">${bandHTML()}</div></div></div><div class="w"><section class="cols"><div><h2>1. Check your hours</h2><p>${myCrew() ? 'Crew ' + esc(crew) + ', ' : ''}${esc(jn)}, ${money(rateNow())} an hour. Tap a shift to change it.</p>
+    return `<div class="band"><div class="w">${wkNav()}<div id="band">${bandHTML()}</div><div class="acts"><button data-a="clearask">Clear or start over</button></div></div></div><div class="w"><section class="cols"><div><h2>1. Check your hours</h2><p>${myCrew() ? 'Crew ' + esc(crew) + ', ' : ''}${esc(jn)}, ${money(rateNow())} an hour. Tap a shift to change it.</p>
     <div class="seg">${perWeeks().map(a => `<button data-a="pickwk" data-w="${a}" aria-pressed="${a === week}">Week of ${short(a)}</button>`).join('')}</div>
     ${[...days, ...new Set(extra)].filter(d => w.entries.some(e => e.date === d)).map(d => `<div class="day"><b>${dt(d, { weekday: 'short' })}<span>${short(d)}</span></b><div>${w.entries.filter(e => e.date === d).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1).map(e => `<button class="e${e.type === 'shift' ? '' : ' x'}" data-a="edit" data-id="${esc(e.id)}">${TYPES[e.type]}<span>${esc(say(e)).replace(/ (?=[ap]\.m|h |paid|to |[\d:]+ [ap]\.m)/g, '\u00a0')}</span></button>`).join('')}</div></div>`).join('') || '<p>Nothing entered this week.</p>'}
     ${w.entries.some(e => e.type === 'holiday' && w.entries.some(x => x.date === e.date && x.type === 'shift')) ? '<p class="soft" style="margin-top:12px">Off on the holiday? Tap that shift and delete it.</p>' : ''}
@@ -263,7 +266,7 @@ const V = {
     <div id="outs"><h2>3. Your take-home pay</h2><div id="net">${netHTML()}</div>${fold('outl', 'See what comes out', `<div id="out">${outHTML()}</div>`)}${fold('amts', hasDed() ? 'Change your amounts' : 'Enter your amounts', `<div id="amts">${amtsHTML()}</div>`)}</div></section></div>`;
   },
   history() {
-    const L = rateNow() ? [...new Set(Object.values(docs).filter(d => d.t === 'w' && d.pid === who && d.entries.length).map(d => perStart(d.start)))].sort().reverse() : [];
+    const L = [...new Set(Object.values(docs).filter(d => d.t === 'w' && d.pid === who && d.entries.length && (jobFor(d.start) || Pay.num(person(d.start).rate))).map(d => perStart(d.start)))].sort().reverse();
     if (!L.length) return '<div class="w"><section><h2>No checks yet</h2><p>Each two-week check you log is listed here with its expected pay, the stub, and the difference.</p></section></div>';
     let sum = 0;
     const rows = L.map(a => { const c = compare(a), r = c.r, off = Math.abs(c.hd) > .01 || c.miss.length, d = c.gd !== null && !off ? c.gd : 0; if (Math.abs(d) >= 1) sum += d; return `<tr><td><button data-a="open" data-w="${a}">${span(a)}, ${a.slice(0, 4)}</button></td><td>${+r.worked.toFixed(2)}</td><td>${money(r.gross)}</td><td class="${d <= -1 ? 'bad' : ''}">${c.gd === null ? 'No stub' : off ? 'Hours differ' : Math.abs(d) < 1 ? 'Looks right' : (d > 0 ? '+' : '') + money(d)}</td></tr>`; });
@@ -281,7 +284,7 @@ const V = {
     <div class="f">${inp('lastGross', 'Last year’s gross pay, $ (for vacation)')}</div>${chk('v1350', 'Worked more than 1,350 hours last year', p.v1350 !== false)}
     <div class="f">${sel('lag', 'Payday', [[11, 'Friday after the pay period ends'], [18, 'One Friday later']], p.lag || 11)}${(() => { const m = Pay.monday(today()), o = [Pay.add(m, -7), m].map(a => [a, span(a)]); return sel('per', 'Two-week pay period', o, perStart(m)); })()}</div>
     <div class="f">${inp('name', 'Name shown in the app', 'autocomplete="off"')}</div><div class="acts"><button data-a="addp">Add another person</button><button class="bare" data-a="delp">Erase ${esc(p.name || 'this person')} and all hours</button></div>`)}
-    <div class="acts" style="margin-top:28px"><button class="go" data-a="toweek">Go to my check</button></div></section></div>`;
+    <div class="acts" style="margin-top:28px"><button class="go" data-a="toweek">Go to my check</button><button data-a="clearask">Clear or start over</button></div></section></div>`;
   },
   rules() {
     const R = [['Two-week check', 'We are paid every two weeks. The app figures overtime for each week on its own, then adds the two weeks for gross pay, taxes and deductions.', 'From recent stubs, not contract text'], ['Weekly overtime', 'Time and one-half after 40 hours in the week.', 'Art. IX, Sec. 2, p. 15'], ['Daily overtime', 'Day workers: time and one-half after 8 hours in the 24 hours from the start of the shift. 12-hour tour workers are paid overtime after 40 hours in the week. The written text says over 8 hours in a day and names no group.', 'Art. IX, Sec. 2, p. 15'], ['Monday morning hours (AUGWWR)', 'The pay week for tour workers turns at 10 a.m. Monday. The first 4 hours of a Monday day shift are paid in the week before, which takes that week from 36 to 40. They are moved, not added. Day workers turn at 7 a.m.', 'Art. X, Sec. 5'], ['Clock punches', 'Punches are paid to the nearest 15 minutes: 1 to 7 minutes past a quarter hour rounds back, 8 to 14 rounds forward. The contract says actual timeclock punches and does not mention rounding. Settings can switch it to actual punches.', 'Art. IX, Sec. 6, p. 16. The rounding is mill practice, as recent time cards show'], ['No doubling up', 'The same hour never counts twice. Daily overtime counts toward weekly overtime, and the app pays whichever is greater.', 'Art. IX, Sec. 3, p. 15'], ['Over 16 hours', 'Work past 16 hours in 24 pays time and one-half from the first hour until you have 8 hours off. Call-in and voluntary training hours do not count toward the 16.', 'Art. IX, Sec. 4, p. 16'],['What counts toward 40', 'Hours worked, plus holiday hours when you were scheduled and off. Jury duty and single vacation days do not count. Nothing we read says a vacation week or bereavement counts, so the app leaves them out.', 'Art. IX, Sec. 3; Art. XII, Sec. 4; Art. XIV, Sec. 2; Clearwater MOU, p. 8'],['Not in the contract', 'We found no double time, no seventh-day or Sunday premium, and no extra rate for working a holiday.', 'Pages 3 to 76, except a few spots the scan garbled'], ['Quick change', 'At least 2 hours of premium pay when you are moved off your regular shift, the move makes you work over 8 hours in 24, and it is not a plant shutdown. You enter the hours owed.', 'Art. IX, Sec. 3, p. 16, and Exhibit E, p. 47'],['If your check is short', 'Talk to your steward right away. A grievance must be presented within 10 days after the cause.', 'Art. IV, Sec. 2 and 3E, p. 5 to 7'], ['Position', 'Every hour pays the rate of the position picked for that shift, whichever week the hours are paid in. It changes only when a different position is picked. If the Company moves someone to a lower job for its own convenience, they keep their regular rate: check that box on the shift.', 'Art. IX, Sec. 1, p. 15, and Exhibit A'], ['Call-in', '4 hours of straight time or time and one-half for hours worked, whichever is more. None is owed with 16 or more hours’ notice.', 'Art. XI, Sec. 1, p. 24'], ['Sent home', 'At least 4 hours’ pay if you report as scheduled, with some exceptions. One is a schedule change you did not see: the contract says the Company may send the junior employee home “with no pay penalty,” so check the schedule.', 'Art. XI, Sec. 1, p. 24, and p. 63'], ['Wire or clothing call-in', 'At least 5 hours of straight time. It stands alone and is not used to figure overtime.', 'Art. XI, Sec. 2, p. 24'], ['Holidays', '8 hours at your base rate for each of the 8 holidays: New Year’s Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving, the day after, Christmas Eve and Christmas Day. If you were scheduled and were off, those hours count toward 40. Management sets the observed day for day workers when a holiday falls on a weekend.', 'Art. XIV, Sec. 1 and 2, p. 29 and 30'],['Working a holiday', 'You get the 8 hours whether or not you were scheduled. If you work, you also get your pay for the hours worked. That is how the mill pays it. The written text describes the 8 hours for qualified employees who do not work.', 'Art. XIV, Sec. 2, p. 30'],['Who gets holiday pay', 'You need 45 days of continuous employment, and you must work your last scheduled day before the holiday, your first scheduled day after it, and the holiday itself if you agreed to or were required to. Excused reasons include a regular day off, vacation, and proven sickness of you or your immediate family. A Crew 5 personal day is not excused: using one on any of those days forfeits the holiday pay. The app does not check this.', 'Art. XIV, Sec. 2, p. 29 and 30; Clearwater MOU, p. 6'], ['Vacation', '2% of last year’s gross for each week, and no less than 43 hours’ pay if you worked over 1,350 hours. For 12-hour workers a week is 48 hours off, or 4 single days, so one day pays one-fourth of a week. For day workers the app uses one-fifth. The contract does not give that amount, so day workers should check it against their stub.', 'Art. XIII, Sec. 5 and 6, p. 28 and 29'], ['Union dues', 'USW dues are 1.45% of total earnings plus 2 cents an hour. In a month they cannot be more than 2.8 times your average hourly earnings plus the 2 cents, or less than $5. The app uses the amount on your stub or the one you type. With neither, it estimates 1.45% of gross plus 2 cents an hour on each check, without the monthly limits. Payroll may split dues between checks differently, so a difference in dues does not mean your check is wrong.', 'USW Constitution (2022), Art. XIV, Sec. 3, 16 and 17. The contract, Art. VI, p. 8, calls for monthly dues'], ['Shift differential', 'Day workers only: $0.25 from 3:30 to 11 p.m. and $0.40 from 11 p.m. to 7 a.m.', 'Art. XVI, Sec. 3, p. 31'], ['Bereavement and jury duty', 'Straight time for scheduled days lost. Jury duty pays the difference.', 'Art. XII, Sec. 3 and 4']];
@@ -383,6 +386,38 @@ function drawDraft() {
   ${e.type === 'holiday' ? '<p>Pays 8 hours at your base rate. Delete it if it does not apply to you.</p>' + c('sched', 'I was scheduled to work that day', e.sched !== false) : ''}${e.type === 'vacation' ? '<p>Adds one week of vacation pay.</p>' : ''}${e.type === 'vacday' ? '<p>Adds one day of vacation pay. If you were scheduled that day, change the shift itself to this so its hours come off.</p>' : ''}${e.type === 'funeral' || e.type === 'jury' ? `<div class="f">${f('hours', 'Scheduled hours lost')}${e.type === 'jury' ? f('amt', 'What the court paid, $') : ''}</div>` : ''}${e.type === 'other' ? `<div class="f">${f('note', 'What it is', '')}${f('amt', 'Amount, $')}</div>` : ''}
   <p id="err" class="bad" role="alert"></p><div class="acts"><button class="go" data-a="save">Save</button><button data-a="cancel">Cancel</button>${e.id ? '<button class="bare" data-a="del">Delete</button>' : ''}</div>`;
 }
+// Clear: one list of what is saved. Whatever is checked stays, the rest is erased.
+const KEEP = [['job', 'My crew, job and pay settings'], ['ded', 'Insurance, dues and 401(k) amounts'], ['tax', 'Tax withholding (W-4 and G-4)'], ['past', 'My other checks'], ['now', 'This check’s hours and stub']];
+function drawClear() {
+  const p = docs[who];
+  $('#dlg').innerHTML = `<h2>What do you want to keep?</h2><p>Checked items stay saved. Everything else is cleared${people().length > 1 ? ' for ' + esc(p.name || 'No name') : ''}.</p>${KEEP.map(([k, l]) => `<label class="c"><input type="checkbox" id="k-${k}"${k === 'now' ? '' : ' checked'}><span>${l}${k === 'now' ? `<small class="soft" style="display:block">${span(perStart())}</small>` : ''}</span></label>`).join('')}<p id="err" class="bad" role="alert"></p><div class="acts"><button class="go" data-a="doclear">Clear the rest</button><button data-a="cancel">Cancel</button></div>`;
+}
+function clearRest(keep) {
+  const me = who, old = docs[me], p = { ...old }, here = perWeeks(), from = perStart(Pay.monday(today()));
+  const pick = L => Object.fromEntries(L.filter(k => k in old).map(k => [k, old[k]]));
+  // Amounts that came with this check's stub are still wanted when the check itself goes.
+  if (!keep.ded) p.ded = []; else if (!keep.now && ownDed() && !p.ded.length) p.ded = forFuture(ownDed(), Pay.num(stubOf().gross), p.ded);
+  if (!keep.tax) { for (const k of ['w3', 'w4a', 'w4b', 'w4c', 'gadep', 'two', 'fedNone']) delete p[k]; Object.assign(p, BLANK.tax); }
+  if (!keep.job) {
+    const was = pick(['kind', 'rate', 'round', 'v1350', 'lastGross', 'holx']), h = old.hist?.length ? old.hist : [{ from: '', crew: old.crew || '', job: old.job || '' }];
+    for (const k of ['crew', 'round', 'v1350', 'lastGross', 'lag', 'hist']) delete p[k];
+    Object.assign(p, BLANK.job);
+    // Checks before the current one keep the crew, job and rate they had. The new ones start with the current check.
+    if (keep.past) p.hist = [...h.filter(x => x.from < from).map(x => ({ ...x, was: x.was || was })), { from, crew: '', job: '' }];
+  }
+  if (!keep.past && !keep.now) delete p.per;
+  if (!Object.values(keep).some(Boolean)) p.name = 'Me';
+  for (const [id, w] of Object.entries(docs)) if (w.t === 'w' && w.pid === me) {
+    const mine = here.includes(w.start);
+    if (!keep[mine ? 'now' : 'past']) { drop(id); continue; }
+    const n = { ...w };
+    if (!keep.job && (w.start >= from || !keep.past)) { delete n.crew; delete n.job; }
+    if (mine && !keep.ded) delete n.ded;
+    put(id, n);
+  }
+  put(me, p);
+  if (!keep.job && keep.past) week = Pay.monday(today());
+}
 let goOuts = false;
 const toOuts = () => { goOuts = false; const f = $('#f-amts'); if (!f) return; f.open = true; f.scrollIntoView({ block: 'start' }); $('#o-0').focus({ preventScroll: true }); };
 const setWeek = (w, entries) => put(wid(w), { ...wk(w), entries });
@@ -449,6 +484,15 @@ const A = {
   fill() { keep(week, 'Week filled.'); const have = new Set(wk().entries.map(e => e.date)); setWeek(week, [...wk().entries, ...[0, 1, 2, 3, 4].map(n => Pay.add(week, n)).filter(d => !have.has(d)).map(d => ({ ...usual(d), id: uid() }))]); render(); },
   copywk() { const L = wk(Pay.add(week, -7)).entries.filter(e => e.type === 'shift'), have = new Set(wk().entries.map(e => e.date)); if (!L.length) return toast('Last week has no shifts to copy.'); keep(week, 'Shifts copied.'); setWeek(week, [...wk().entries, ...L.map(e => ({ type: 'shift', id: uid(), date: Pay.add(e.date, 7), start: e.start, end: e.end, lunch: e.lunch })).filter(e => !have.has(e.date))]); render(); },
   clear() { keep(week, 'Week cleared.'); setWeek(week, []); render(); },
+  clearask() { up = draft = null; drawClear(); $('#dlg').showModal(); },
+  doclear() {
+    const keep = Object.fromEntries(KEEP.map(([k]) => [k, $('#k-' + k).checked]));
+    if (Object.values(keep).every(Boolean)) { $('#err').textContent = 'Uncheck at least one thing to clear.'; return; }
+    const me = who, wk0 = week, mine = () => Object.keys(docs).filter(i => i === me || docs[i].pid === me), old = mine().map(i => [i, JSON.parse(JSON.stringify(docs[i]))]);
+    clearRest(keep); $('#dlg').close();
+    if (view === 'week') { render(); scrollTo(0, 0); } else location.hash = 'week';
+    toast('Cleared.', () => { mine().forEach(drop); old.forEach(([i, d]) => put(i, d)); who = me; week = wk0; render(); });
+  },
   mkdef() { setDefault({ crew: crewFor(week), job: jobFor(week) }); render(); toast('Saved as your default. Weeks already entered stay the same.'); },
   reset() { keep(week, 'Crew schedule put back.'); setWeek(week, crewWeek(week)); render(); },
   undo() { undoFn?.(); $('#toast').hidden = true; },
